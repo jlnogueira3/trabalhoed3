@@ -1,6 +1,7 @@
-// José Eduardo Constantino Nordemann - N usp: 16877738
-// João Lucas Almeida Nogueira ;         NUSP 16986970
-// José Eduardo Constantino Nordemann ;  NUSP 16877738
+/*
+ * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+ *             José Eduardo Constantino Nordemann (NUSP 16877738)
+ */
 
 #ifndef TRABALHOED3_POPS_H
 #define TRABALHOED3_POPS_H

@@ -10,7 +10,6 @@
 
 O restante deste README descreve o trabalho 1, que gera o arquivo
 `conectaPoPs.bin` usado pelo TP3.
-=======
 Projeto desenvolvido em **C** para manipulação de registros em arquivos binários.
 Ele cobre dois trabalhos da disciplina:
 

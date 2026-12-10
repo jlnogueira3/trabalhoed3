@@ -167,7 +167,8 @@ Em todos os caminhos de erro, o arquivo deve ser fechado antes do `return`. Use 
 
 ```c
 /*
- * João L A Nogueira - N usp: 16986970
+ * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+ *             José Eduardo Constantino Nordemann (NUSP 16877738)
  */
 ```
 

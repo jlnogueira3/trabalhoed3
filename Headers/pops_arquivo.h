@@ -1,6 +1,6 @@
-// José Eduardo Constantino Nordemann - N usp: 16877738
 /*
- * João L A Nogueira - N usp: 16986970
+ * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+ *             José Eduardo Constantino Nordemann (NUSP 16877738)
  */
 
 // Arquivos de PoPs (trabalho 2): cabeçalho, status, abertura, fechamento e índice primário.
