@@ -258,14 +258,16 @@ void funcionalidade17(const entrada_rede *entrada) {
         return;
     }
     // O vetor já está ordenado pelos IDs, inclusive nos intervalos entre IDs esparsos.
+    // Uma linha por vértice com adjacências, como nos casos oficiais; isolados não aparecem.
     for (size_t i = 0; i < rede->quantidade; i++) {
-        const dados_pops *pop = &rede->vertices[i].pop;
+        if (rede->vertices[i].primeira == NULL)
+            continue;
+        imprimir_campos_pop(&rede->vertices[i].pop);
         // Cada nó representa uma adjacência do vértice atual, em ordem de idPoPsConectado.
-        for (const adjacencia_grafo *no = rede->vertices[i].primeira; no; no = no->proxima) {
-            imprimir_campos_pop(pop);
-            printf(" %" PRId32 " %.0f Mbps \n\n", rede->vertices[no->destino].pop.idPoPs,
+        for (const adjacencia_grafo *no = rede->vertices[i].primeira; no; no = no->proxima)
+            printf(" %" PRId32 " %.0f Mbps", rede->vertices[no->destino].pop.idPoPs,
                    no->peso_gbps * GRAFO_MBPS_POR_GBPS);
-        }
+        putchar('\n');
     }
     destruir_grafo(rede);
 }
