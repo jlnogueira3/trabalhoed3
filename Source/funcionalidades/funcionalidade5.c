@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 5: n remoções lógicas no conectaPoPs, com pilha de removidos.
+// Funcionalidade 5: n remoções lógicas no conectaPoPs, com pilha de removidos
 
 #include <stdio.h>
 #include <stdlib.h>

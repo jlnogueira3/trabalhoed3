@@ -1,7 +1,5 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 #include "grafo.h"
 
@@ -14,14 +12,14 @@
 #include "pops.h"
 
 // Enlace lido do conectaPoPs, guardado pelas duas pontas em ordem (menor id, maior id).
-// O registro A->B e o registro B->A descrevem o mesmo enlace.
+// O registro A->B e o registro B->A descrevem o mesmo enlace
 typedef struct enlace {
     int32_t menor_id;
     int32_t maior_id;
     double peso_gbps;
 } enlace;
 
-// Estado usado só durante a montagem do grafo.
+// Estado usado só durante a montagem do grafo
 typedef struct construcao_grafo {
     grafo *rede;
     size_t capacidade_vertices;
@@ -31,7 +29,7 @@ typedef struct construcao_grafo {
 } construcao_grafo;
 
 // Garante espaço para 'necessario' elementos, dobrando a capacidade. Retorna NULL se faltar
-// memória; nesse caso o vetor antigo continua válido.
+// memória; nesse caso o vetor antigo continua válido
 static void *reservar_vetor(void *vetor, size_t *capacidade, size_t necessario, size_t tamanho) {
     if (necessario <= *capacidade)
         return vetor;
@@ -44,7 +42,7 @@ static void *reservar_vetor(void *vetor, size_t *capacidade, size_t necessario, 
     return novo;
 }
 
-// Copia uma string para memória própria do grafo.
+// Copia uma string para memória própria do grafo
 static char *copiar_nome(const char *nome) {
     char *copia = malloc(strlen(nome) + 1);
     if (copia != NULL)
@@ -52,7 +50,7 @@ static char *copiar_nome(const char *nome) {
     return copia;
 }
 
-// Chamada pela junção para cada PoP: guarda o vértice e os enlaces das suas conexões.
+// Chamada pela junção para cada PoP: guarda o vértice e os enlaces das suas conexões
 static int guardar_grupo(const dados_pops *pop, const registro_dados *conexoes, size_t quantidade,
                          void *contexto) {
     construcao_grafo *construcao = contexto;
@@ -97,7 +95,7 @@ static int guardar_grupo(const dados_pops *pop, const registro_dados *conexoes, 
     return 1;
 }
 
-// Ordena os enlaces pelo menor id e depois pelo maior id.
+// Ordena os enlaces pelo menor id e depois pelo maior id
 static int comparar_enlaces(const void *a, const void *b) {
     const enlace *primeiro = a, *segundo = b;
     if (primeiro->menor_id != segundo->menor_id)
@@ -105,7 +103,7 @@ static int comparar_enlaces(const void *a, const void *b) {
     return (primeiro->maior_id > segundo->maior_id) - (primeiro->maior_id < segundo->maior_id);
 }
 
-// Busca binária no vetor de vértices, que está em ordem crescente de idPoPs.
+// Busca binária no vetor de vértices, que está em ordem crescente de idPoPs
 int localizar_vertice(const grafo *rede, int32_t id, size_t *posicao) {
     size_t inicio = 0, fim = rede->quantidade;
     // O intervalo [inicio, fim) é o que ainda pode conter o id
@@ -124,7 +122,7 @@ int localizar_vertice(const grafo *rede, int32_t id, size_t *posicao) {
     return 0;
 }
 
-// Coloca o nó no início da lista de adjacência do vértice de origem.
+// Coloca o nó no início da lista de adjacência do vértice de origem
 static void ligar_vizinho(grafo *rede, size_t origem, size_t destino, double peso_gbps,
                           adjacencia_grafo *no) {
     no->destino = destino;
@@ -133,7 +131,7 @@ static void ligar_vizinho(grafo *rede, size_t origem, size_t destino, double pes
     rede->vertices[origem].primeira = no;
 }
 
-// Monta as listas de adjacência depois que todos os vértices foram lidos.
+// Monta as listas de adjacência depois que todos os vértices foram lidos
 static int montar_adjacencias(construcao_grafo *construcao) {
     grafo *rede = construcao->rede;
     size_t quantidade = construcao->quantidade_enlaces;

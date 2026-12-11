@@ -1,11 +1,9 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 // Funcionalidade 18: conta os ciclos simples do grafo da rede.
 // Cada ciclo é contado uma única vez: ele parte do seu vértice de menor posição e é percorrido
-// em um único sentido.
+// em um único sentido
 
 #include <inttypes.h>
 #include <stdint.h>
@@ -15,14 +13,14 @@
 #include "funcionalidades.h"
 #include "grafo.h"
 
-// Marcas de cada vértice durante a contagem.
+// Marcas de cada vértice durante a contagem
 typedef struct {
     size_t grau;     // vizinhos distintos que ainda podem estar em um ciclo
     int no_caminho;  // o vértice está no caminho atual da busca em profundidade
     int na_fila;     // o vértice já entrou na fila da busca em largura de existe_fecho
 } marca_ciclo;
 
-// Um nível da pilha da busca em profundidade: o vértice e o próximo vizinho a visitar.
+// Um nível da pilha da busca em profundidade: o vértice e o próximo vizinho a visitar
 typedef struct {
     size_t vertice;
     const adjacencia_grafo *seguinte;
@@ -30,7 +28,7 @@ typedef struct {
 
 // Busca em largura que verifica se, a partir de 'candidato', ainda dá para voltar à origem sem
 // passar pelos vértices do caminho atual. Evita aprofundar caminhos que não fecham ciclo.
-// O retorno precisa chegar por um vértice maior que 'primeiro', para fixar um único sentido.
+// O retorno precisa chegar por um vértice maior que 'primeiro', para fixar um único sentido
 static int existe_fecho(const grafo *rede, size_t origem, size_t primeiro, size_t candidato,
                         marca_ciclo *marcas, size_t *fila) {
     size_t inicio = 0, fim = 0;
@@ -63,7 +61,7 @@ static int existe_fecho(const grafo *rede, size_t origem, size_t primeiro, size_
 }
 
 // Conta os laços (enlace de um vértice com ele mesmo), que já são ciclos, e calcula o grau dos
-// demais vértices. Depois retira as folhas em sequência: nenhum ciclo passa por elas.
+// demais vértices. Depois retira as folhas em sequência: nenhum ciclo passa por elas
 static void preparar_ciclos(const grafo *rede, marca_ciclo *marcas, size_t *fila,
                             uint64_t *total) {
     size_t fim = 0;
@@ -92,7 +90,7 @@ static void preparar_ciclos(const grafo *rede, marca_ciclo *marcas, size_t *fila
 }
 
 // Busca em profundidade a partir de cada vértice, com pilha explícita guardando o caminho atual.
-// Retorna 0 se faltar memória.
+// Retorna 0 se faltar memória
 static int contar_ciclos(const grafo *rede, uint64_t *total) {
     size_t quantidade = rede->quantidade;
     *total = 0;

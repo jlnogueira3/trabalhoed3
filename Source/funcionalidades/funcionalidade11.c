@@ -1,10 +1,8 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 // Funcionalidade 11: n buscas no arquivo de PoPs. Com idPoPs entre os critérios, a busca usa o
-// índice primário (busca binária); sem idPoPs, a busca é sequencial no arquivo de dados.
+// índice primário (busca binária); sem idPoPs, a busca é sequencial no arquivo de dados
 
 #include <stdint.h>
 #include <stdio.h>
@@ -16,7 +14,7 @@
 #include "indice.h"
 #include "pops.h"
 
-// Retorna a posição do critério idPoPs no vetor, ou -1 se ele não estiver entre os critérios.
+// Retorna a posição do critério idPoPs no vetor, ou -1 se ele não estiver entre os critérios
 static int procurar_campo_id(const criterio_pops *criterios, int quantidade) {
     for (int i = 0; i < quantidade; i++) {
         if (strcmp(criterios[i].chave, "idPoPs") == 0)
@@ -26,7 +24,7 @@ static int procurar_campo_id(const criterio_pops *criterios, int quantidade) {
 }
 
 // Busca pelo índice: o id é chave primária, então no máximo um registro é lido.
-// Retorna 0 em erro e soma em *encontrados o registro exibido.
+// Retorna 0 em erro e soma em *encontrados o registro exibido
 static int buscar_pelo_indice(FILE *f, const indice_pops *indice, const criterio_pops *criterios,
                               int quantidade, int campo_id, int *encontrados) {
     size_t entrada;
@@ -48,7 +46,7 @@ static int buscar_pelo_indice(FILE *f, const indice_pops *indice, const criterio
 }
 
 // Busca sequencial do primeiro registro até proxByteOffset.
-// Retorna 0 em erro e soma em *encontrados os registros exibidos.
+// Retorna 0 em erro e soma em *encontrados os registros exibidos
 static int buscar_sequencial(FILE *f, const cabecalho_pops *cabecalho,
                              const criterio_pops *criterios, int quantidade, int *encontrados) {
     // Cada busca recomeça do primeiro registro: a busca anterior deixou o cursor em outro lugar
@@ -73,7 +71,7 @@ static int buscar_sequencial(FILE *f, const cabecalho_pops *cabecalho,
 }
 
 void funcionalidade11(const char *binario, const char *nome_indice, int n) {
-    // Somente leitura. O índice é carregado em memória e fechado logo em seguida.
+    // Somente leitura. O índice é carregado em memória e fechado logo em seguida
     FILE *f = fopen(binario, "rb");
     FILE *fi = fopen(nome_indice, "rb");
     cabecalho_pops cabecalho;

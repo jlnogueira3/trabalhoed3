@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Lê o número da funcionalidade e seus argumentos e chama a funcionalidade correspondente.
+// Lê o número da funcionalidade e seus argumentos e chama a funcionalidade correspondente
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,7 +11,7 @@
 #include "funcionalidades.h"
 
 // Funcionalidade 15: entrada, tipo do arquivo, saída e quantidade de campos de ordenação.
-// Os campos em si são lidos pela própria funcionalidade. Retorna 0 se faltar um argumento.
+// Os campos em si são lidos pela própria funcionalidade. Retorna 0 se faltar um argumento
 static int despachar_ordenacao(void) {
     char entrada[100], saida[100];
     int tipo, quantidade;
@@ -25,7 +23,7 @@ static int despachar_ordenacao(void) {
 }
 
 // Funcionalidades 16 a 20: arquivo de PoPs, campo, arquivo de conexões, campo e, nas 19 e 20,
-// a quantidade de consultas. Retorna 0 se faltar um argumento.
+// a quantidade de consultas. Retorna 0 se faltar um argumento
 static int despachar_rede(int opcao) {
     char arquivo_pops[100], campo_pops[100], arquivo_conexoes[100], campo_conexoes[100];
     if (!ler_argumento(arquivo_pops) || !ler_argumento(campo_pops) ||
@@ -63,7 +61,7 @@ int main(void) {
         return 0;
     }
 
-    // Trabalhos 1 e 2: um ou dois argumentos. As opções 2 e 10 recebem só o arquivo.
+    // Trabalhos 1 e 2: um ou dois argumentos. As opções 2 e 10 recebem só o arquivo
     char arg1[100], arg2[100];
     if (scanf("%99s", arg1) != 1 || (opcao != 2 && opcao != 10 && scanf("%99s", arg2) != 1)) {
         puts(MSG_FALHA_ARQUIVO);

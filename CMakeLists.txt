@@ -1,5 +1,5 @@
 # Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
-#             José Eduardo Constantino Nordemann (NUSP 16877738)
+#              José Eduardo Constantino Nordemann (NUSP 16877738)
 cmake_minimum_required(VERSION 3.20)
 
 project(trabalhoed3 C)

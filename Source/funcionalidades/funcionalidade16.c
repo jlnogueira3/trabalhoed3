@@ -1,10 +1,8 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 // Funcionalidade 16: junção dos arquivos ordenados de PoPs e conectaPoPs por idPoPs. Cada PoP
-// com conexões gera uma linha com seus campos seguidos das conexões.
+// com conexões gera uma linha com seus campos seguidos das conexões
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,14 +14,14 @@
 #include "pops.h"
 
 // Texto da resposta. Ele só é exibido depois que a junção termina sem erro, para que uma falha no
-// meio do arquivo não deixe uma resposta parcial na saída.
+// meio do arquivo não deixe uma resposta parcial na saída
 typedef struct {
     char *texto;
     size_t tamanho;
     size_t capacidade;
 } texto_saida;
 
-// Acrescenta um texto formatado à resposta. Retorna 0 se faltar memória.
+// Acrescenta um texto formatado à resposta. Retorna 0 se faltar memória
 static int acrescentar(texto_saida *saida, const char *formato, const char *valor) {
     int tamanho = snprintf(NULL, 0, formato, valor);
     if (saida->tamanho + tamanho + 1 > saida->capacidade) {
@@ -39,7 +37,7 @@ static int acrescentar(texto_saida *saida, const char *formato, const char *valo
     return 1;
 }
 
-// Converte um inteiro do conectaPoPs em texto, ou NULO.
+// Converte um inteiro do conectaPoPs em texto, ou NULO
 static const char *texto_inteiro(int valor, char buffer[16]) {
     if (valor == VALOR_NULO_INTEIRO)
         return "NULO";
@@ -47,7 +45,7 @@ static const char *texto_inteiro(int valor, char buffer[16]) {
     return buffer;
 }
 
-// Chamada pela junção para cada PoP com conexões: monta a linha da resposta.
+// Chamada pela junção para cada PoP com conexões: monta a linha da resposta
 static int guardar_linha(const dados_pops *pop, const registro_dados *conexoes, size_t quantidade,
                          void *contexto) {
     texto_saida *saida = contexto;

@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidades 1 a 20. Cada uma está em Source/funcionalidades/funcionalidadeX.c.
+// Funcionalidades 1 a 20. Cada uma está em Source/funcionalidades/funcionalidadeX.c
 #ifndef TRABALHOED3_FUNCIONALIDADES_H
 #define TRABALHOED3_FUNCIONALIDADES_H
 

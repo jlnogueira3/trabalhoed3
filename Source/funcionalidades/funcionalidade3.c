@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 3: n buscas sequenciais no conectaPoPs, cada uma com seus critérios.
+// Funcionalidade 3: n buscas sequenciais no conectaPoPs, cada uma com seus critérios
 
 #include <stdio.h>
 #include <stdlib.h>

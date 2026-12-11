@@ -1,7 +1,5 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 #include "entrada.h"
 
@@ -19,7 +17,7 @@
 // Bloco de crescimento das strings lidas da entrada
 #define BLOCO_VALOR 64
 
-// Lê o argumento e confere que ele terminou em um separador (ou no fim da entrada).
+// Lê o argumento e confere que ele terminou em um separador (ou no fim da entrada)
 int ler_argumento(char argumento[100]) {
     if (scanf("%99s", argumento) != 1)
         return 0;
@@ -28,7 +26,7 @@ int ler_argumento(char argumento[100]) {
 }
 
 // Lê um valor da entrada: entre aspas (pode ter espaços) ou até o próximo espaço.
-// NULO sem aspas vira string vazia. Retorna uma string alocada ou NULL em erro.
+// NULO sem aspas vira string vazia. Retorna uma string alocada ou NULL em erro
 static char *ler_valor(void) {
     int c;
     // Pula os separadores antes do valor
@@ -70,7 +68,7 @@ static char *ler_valor(void) {
     return valor;
 }
 
-// A conversão precisa consumir o valor inteiro: "12abc" não é aceito como 12.
+// A conversão precisa consumir o valor inteiro: "12abc" não é aceito como 12
 static int converter_inteiro(const char *valor, int32_t *numero) {
     char *fim;
     errno = 0;
@@ -103,7 +101,7 @@ int ler_inteiro(int32_t *valor) {
     return ok;
 }
 
-// Confere o nome do campo e o formato do valor antes de usá-lo como critério ou atualização.
+// Confere o nome do campo e o formato do valor antes de usá-lo como critério ou atualização
 static int validar_campo(const char *chave, const char *valor) {
     if (strcmp(chave, "idPoPs") == 0) {
         int32_t id;
@@ -126,7 +124,7 @@ void destroi_criterios_pops(criterio_pops *criterios, int quantidade) {
     free(criterios);
 }
 
-// A mesma leitura serve para busca, remoção e atualização.
+// A mesma leitura serve para busca, remoção e atualização
 int ler_criterios_pops(criterio_pops **criterios, int *quantidade) {
     *criterios = NULL;
     if (!ler_quantidade(quantidade) || *quantidade <= 0)
@@ -150,7 +148,7 @@ int ler_criterios_pops(criterio_pops **criterios, int *quantidade) {
     return 1;
 }
 
-// A sigla nula ocupa dois '$' no disco.
+// A sigla nula ocupa dois '$' no disco
 static void copiar_sigla(char sigla[3], const char *valor) {
     sigla[0] = valor[0] == '\0' ? '$' : valor[0];
     sigla[1] = valor[0] == '\0' ? '$' : valor[1];
@@ -180,7 +178,7 @@ int ler_insercao_pops(dados_pops *dado) {
     return ok;
 }
 
-// Troca a string só depois que a memória da nova foi reservada.
+// Troca a string só depois que a memória da nova foi reservada
 static int trocar_nome(char **nome, const char *valor) {
     char *novo = malloc(strlen(valor) + 1);
     if (novo == NULL)

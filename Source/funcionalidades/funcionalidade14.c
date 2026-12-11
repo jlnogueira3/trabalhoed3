@@ -1,10 +1,8 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 // Funcionalidade 14: n atualizações no arquivo de PoPs. Se o registro não couber mais no seu
-// espaço, ele é removido e reinserido com Worst Fit.
+// espaço, ele é removido e reinserido com Worst Fit
 
 #include <stdint.h>
 #include <stdio.h>
@@ -17,7 +15,7 @@
 #include "lista_removidos.h"
 #include "pops.h"
 
-// Aplica os novos valores ao registro lido de pos e o regrava. Retorna 0 em erro.
+// Aplica os novos valores ao registro lido de pos e o regrava. Retorna 0 em erro
 static int atualizar_registro(FILE *f, cabecalho_pops *cabecalho, indice_pops *indice,
                               int64_t pos, dados_pops *dado, const criterio_pops *atualizacoes,
                               int quantidade) {
@@ -27,7 +25,7 @@ static int atualizar_registro(FILE *f, cabecalho_pops *cabecalho, indice_pops *i
 
     if (tamanho_dados_pops(dado) <= dado->tamanhoRegistro) {
         // Cabe no mesmo espaço: regrava no lugar (acesso direto), mantendo o tamanho físico.
-        // A sobra é preenchida com '$'.
+        // A sobra é preenchida com '$'
         if (!posicionar_pops(f, pos) || !escrever_registro_pops(f, dado))
             return 0;
         // Se o id mudou, a entrada sai da posição antiga do índice e entra na nova

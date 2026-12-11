@@ -1,7 +1,5 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 #include "lista_removidos.h"
 
@@ -13,7 +11,7 @@
 #include "pops.h"
 
 // O registro removido entra no início da lista, sem ordenação por tamanho: a escolha do maior
-// espaço é feita percorrendo a lista na inserção (Worst Fit).
+// espaço é feita percorrendo a lista na inserção (Worst Fit)
 int remover_registro_pops(FILE *f, cabecalho_pops *cabecalho, indice_pops *indice, int64_t pos,
                           const dados_pops *dado) {
     char marca = REGISTRO_REMOVIDO;
@@ -34,7 +32,7 @@ int remover_registro_pops(FILE *f, cabecalho_pops *cabecalho, indice_pops *indic
 }
 
 // Worst Fit: percorre a lista inteira e guarda o maior espaço que comporta o registro.
-// Em empate, fica o primeiro encontrado na lista.
+// Em empate, fica o primeiro encontrado na lista
 int inserir_registro_pops(FILE *f, cabecalho_pops *cabecalho, indice_pops *indice,
                           dados_pops *dado) {
     int32_t necessario = tamanho_dados_pops(dado);
@@ -47,7 +45,7 @@ int inserir_registro_pops(FILE *f, cabecalho_pops *cabecalho, indice_pops *indic
     int32_t tamanho_maior = 0, visitados = 0;
     dados_pops removido;
     // Cada iteração lê só o controle de um removido (acesso direto pelo encadeamento).
-    // O contador impede um laço infinito se o encadeamento do arquivo estiver corrompido.
+    // O contador impede um laço infinito se o encadeamento do arquivo estiver corrompido
     while (atual != -1) {
         if (visitados++ >= cabecalho->nroRegRem || !ler_controle_pops(f, atual, &removido) ||
             removido.removido != REGISTRO_REMOVIDO)

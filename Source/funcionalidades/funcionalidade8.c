@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 8: cria o arquivo binário de PoPs a partir do CSV.
+// Funcionalidade 8: cria o arquivo binário de PoPs a partir do CSV
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,7 +16,7 @@
 
 // Separa uma linha do CSV em campos, trocando cada vírgula por '\0'.
 // Campos vazios ou só com espaços viram strings vazias (valor nulo).
-// Retorna a quantidade de campos.
+// Retorna a quantidade de campos
 static int separar_campos(char *linha, char *campos[], int max) {
     int n = 0;
     campos[n++] = linha;
@@ -81,7 +79,7 @@ void funcionalidade8(const char *csv, const char *binario) {
     if (col_sigla > maior_coluna) maior_coluna = col_sigla;
 
     // Cada linha de dados vira um registro. A escrita é sequencial: o cursor já está no fim do
-    // registro anterior, então nenhum fseek é feito dentro do laço.
+    // registro anterior, então nenhum fseek é feito dentro do laço
     while (ok && fgets(linha, sizeof(linha), leitura) != NULL) {
         linha[strcspn(linha, "\r\n")] = '\0';
         if (linha[0] == '\0')
@@ -96,7 +94,7 @@ void funcionalidade8(const char *csv, const char *binario) {
         }
 
         // Registro novo: os campos de controle precisam de valor inicial.
-        // siglaPais tem 2 bytes: vazia vira "$$" (nulo) e caractere faltante vira '$'.
+        // siglaPais tem 2 bytes: vazia vira "$$" (nulo) e caractere faltante vira '$'
         dados_pops dado;
         dado.removido = REGISTRO_ATIVO;
         dado.encadeamentoLista = -1;

@@ -1,7 +1,5 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 #include "indice.h"
 
@@ -16,7 +14,7 @@
 // O vetor do índice cresce em blocos fixos de entradas
 #define BLOCO_INDICE 64
 
-// Lê o status e depois as entradas (idPoPs de 4 bytes e byteoffset de 8 bytes) até o fim.
+// Lê o status e depois as entradas (idPoPs de 4 bytes e byteoffset de 8 bytes) até o fim
 int carregar_indice_pops(FILE *fi, indice_pops *indice) {
     indice->entradas = NULL;
     indice->quantidade = 0;
@@ -25,7 +23,7 @@ int carregar_indice_pops(FILE *fi, indice_pops *indice) {
         return 0;
 
     // O arquivo de índice não guarda a quantidade de entradas: a leitura vai até o fim do arquivo.
-    // As entradas já estão em ordem no disco, então cada uma é colocada no fim do vetor.
+    // As entradas já estão em ordem no disco, então cada uma é colocada no fim do vetor
     entrada_indice_pops entrada;
     size_t lidos;
     while ((lidos = fread(&entrada.idPoPs, 1, sizeof(int32_t), fi)) > 0) {
@@ -46,7 +44,7 @@ int carregar_indice_pops(FILE *fi, indice_pops *indice) {
     return !ferror(fi);
 }
 
-// Grava status '0', as entradas em ordem e, por último, o status '1'.
+// Grava status '0', as entradas em ordem e, por último, o status '1'
 int escrever_indice_pops(FILE *fi, const indice_pops *indice) {
     char status = STATUS_INCONSISTENTE;
     if (fwrite(&status, sizeof(char), 1, fi) != 1)
@@ -60,7 +58,7 @@ int escrever_indice_pops(FILE *fi, const indice_pops *indice) {
     return fflush(fi) == 0 && marcar_status(fi, STATUS_CONSISTENTE);
 }
 
-// Busca binária no vetor ordenado. O intervalo [inicio, fim) é o que ainda pode conter o id.
+// Busca binária no vetor ordenado. O intervalo [inicio, fim) é o que ainda pode conter o id
 int buscar_indice_pops(const indice_pops *indice, int32_t id, size_t *posicao) {
     size_t inicio = 0, fim = indice->quantidade;
     // A cada iteração, metade do intervalo é descartada
@@ -81,7 +79,7 @@ int buscar_indice_pops(const indice_pops *indice, int32_t id, size_t *posicao) {
     return 0;
 }
 
-// Abre espaço na posição certa (achada pela busca binária) deslocando as entradas maiores.
+// Abre espaço na posição certa (achada pela busca binária) deslocando as entradas maiores
 int inserir_indice_pops(indice_pops *indice, int32_t id, int64_t byteoffset) {
     if (indice->quantidade == indice->capacidade) {
         size_t capacidade = indice->capacidade + BLOCO_INDICE;
@@ -101,7 +99,7 @@ int inserir_indice_pops(indice_pops *indice, int32_t id, int64_t byteoffset) {
     return 1;
 }
 
-// Fecha o buraco da entrada removida deslocando as entradas maiores.
+// Fecha o buraco da entrada removida deslocando as entradas maiores
 int remover_indice_pops(indice_pops *indice, int32_t id) {
     size_t posicao;
     if (!buscar_indice_pops(indice, id, &posicao))
@@ -119,7 +117,7 @@ void liberar_indice_pops(indice_pops *indice) {
     indice->capacidade = 0;
 }
 
-// Acrescenta um byte offset ao vetor de resultados. Retorna 0 se faltar memória.
+// Acrescenta um byte offset ao vetor de resultados. Retorna 0 se faltar memória
 static int guardar_posicao(int64_t **posicoes, size_t *encontrados, size_t *capacidade,
                            int64_t pos) {
     if (*encontrados == *capacidade) {
@@ -135,7 +133,7 @@ static int guardar_posicao(int64_t **posicoes, size_t *encontrados, size_t *capa
 }
 
 // Guarda só os byte offsets: as funcionalidades 12 e 14 alteram o arquivo depois da busca, e
-// assim um registro realocado mais adiante não é visitado duas vezes.
+// assim um registro realocado mais adiante não é visitado duas vezes
 int buscar_registros_pops(FILE *f, const cabecalho_pops *cabecalho, const indice_pops *indice,
                           const criterio_pops *criterios, int quantidade, int64_t **posicoes,
                           size_t *encontrados) {
@@ -152,7 +150,7 @@ int buscar_registros_pops(FILE *f, const cabecalho_pops *cabecalho, const indice
     }
 
     // Com idPoPs: busca binária no índice e leitura de um único registro pelo byte offset.
-    // Como o id é único, os demais critérios só são conferidos nesse registro.
+    // Como o id é único, os demais critérios só são conferidos nesse registro
     if (campo_id != -1) {
         size_t entrada;
         int32_t id = (int32_t)strtol(criterios[campo_id].valor, NULL, 10);
@@ -167,7 +165,7 @@ int buscar_registros_pops(FILE *f, const cabecalho_pops *cabecalho, const indice
     }
 
     // Sem idPoPs: percorre o arquivo do primeiro registro até proxByteOffset.
-    // O fseek inicial é necessário porque o cursor pode estar em qualquer lugar após uma alteração.
+    // O fseek inicial é necessário porque o cursor pode estar em qualquer lugar após uma alteração
     int64_t pos = CABECALHO_POPS;
     if (!posicionar_pops(f, pos))
         return 0;
@@ -190,7 +188,7 @@ falha:
     return 0;
 }
 
-// Abre os dois arquivos para alteração e só marca o status '0' depois que ambos foram lidos.
+// Abre os dois arquivos para alteração e só marca o status '0' depois que ambos foram lidos
 int iniciar_alteracao_pops(const char *binario, const char *nome_indice, FILE **f, FILE **fi,
                            cabecalho_pops *cabecalho, indice_pops *indice) {
     indice->entradas = NULL;
@@ -205,7 +203,7 @@ int iniciar_alteracao_pops(const char *binario, const char *nome_indice, FILE **
     return marcar_status(*f, STATUS_INCONSISTENTE) && marcar_status(*fi, STATUS_INCONSISTENTE);
 }
 
-// O índice em memória já está ordenado: basta regravá-lo do início ao fim.
+// O índice em memória já está ordenado: basta regravá-lo do início ao fim
 int concluir_alteracao_pops(FILE *f, FILE **fi, const char *nome_indice, cabecalho_pops *cabecalho,
                             const indice_pops *indice) {
     // freopen com wb zera o arquivo de índice, pois uma remoção deixa o índice menor

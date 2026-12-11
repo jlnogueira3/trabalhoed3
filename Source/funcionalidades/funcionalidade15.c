@@ -1,10 +1,8 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 // Funcionalidade 15: ordena os registros ativos de um arquivo (conectaPoPs ou PoPs) em RAM,
-// segundo campos em ordem de prioridade, e grava um novo binário sem registros removidos.
+// segundo campos em ordem de prioridade, e grava um novo binário sem registros removidos
 
 #include <stdint.h>
 #include <stdio.h>
@@ -24,7 +22,7 @@ typedef enum {
     CAMPO_INVALIDO, ID_POPS, ID_CONECTADO, VELOCIDADE, UNIDADE, NOME_POPS, NOME_PAIS, SIGLA
 } campo_ordenacao;
 
-// Campos em ordem de prioridade (campos[0] é o mais importante) e tipo do arquivo.
+// Campos em ordem de prioridade (campos[0] é o mais importante) e tipo do arquivo
 typedef struct {
     campo_ordenacao *campos;
     int quantidade;
@@ -32,10 +30,10 @@ typedef struct {
 } criterios_ordenacao;
 
 // O qsort da biblioteca padrão não repassa contexto para a comparação, então os critérios
-// da execução atual ficam nesta variável do arquivo.
+// da execução atual ficam nesta variável do arquivo
 static const criterios_ordenacao *criterios_atuais;
 
-// Converte o nome do campo no identificador usado pela comparação.
+// Converte o nome do campo no identificador usado pela comparação
 static campo_ordenacao identificar_campo(const char *nome, int tipo) {
     if (strcmp(nome, "idPoPs") == 0)
         return ID_POPS;
@@ -58,7 +56,7 @@ static campo_ordenacao identificar_campo(const char *nome, int tipo) {
 }
 
 // Lê as m linhas "prioridade campo". As linhas podem vir fora de ordem: cada campo é guardado na
-// posição da sua prioridade. Retorna 0 se um campo ou uma prioridade forem inválidos.
+// posição da sua prioridade. Retorna 0 se um campo ou uma prioridade forem inválidos
 static int ler_chaves(criterios_ordenacao *criterios) {
     for (int i = 0; i < criterios->quantidade; i++) {
         char nome[40];
@@ -79,7 +77,7 @@ static int comparar_numero(int32_t a, int32_t b) {
     return (a > b) - (a < b);
 }
 
-// Compara textos pela ordem dos bytes. Valores nulos vão para o fim.
+// Compara textos pela ordem dos bytes. Valores nulos vão para o fim
 static int comparar_texto(const char *a, const char *b, const char *nulo) {
     int a_nulo = strcmp(a, nulo) == 0;
     int b_nulo = strcmp(b, nulo) == 0;
@@ -88,7 +86,7 @@ static int comparar_texto(const char *a, const char *b, const char *nulo) {
     return strcmp(a, b);
 }
 
-// Compara um campo de dois registros do conectaPoPs. Valores nulos vão para o fim.
+// Compara um campo de dois registros do conectaPoPs. Valores nulos vão para o fim
 static int comparar_campo_conexao(const registro_dados *a, const registro_dados *b,
                                   campo_ordenacao campo) {
     switch (campo) {
@@ -110,7 +108,7 @@ static int comparar_campo_conexao(const registro_dados *a, const registro_dados 
     }
 }
 
-// Compara um campo de dois registros de PoPs.
+// Compara um campo de dois registros de PoPs
 static int comparar_campo_pop(const dados_pops *a, const dados_pops *b, campo_ordenacao campo) {
     switch (campo) {
         case ID_POPS:
@@ -126,7 +124,7 @@ static int comparar_campo_pop(const dados_pops *a, const dados_pops *b, campo_or
     }
 }
 
-// Comparação do qsort: o primeiro campo, em ordem de prioridade, que for diferente decide.
+// Comparação do qsort: o primeiro campo, em ordem de prioridade, que for diferente decide
 static int comparar_registros(const void *a, const void *b) {
     for (int i = 0; i < criterios_atuais->quantidade; i++) {
         campo_ordenacao campo = criterios_atuais->campos[i];
@@ -138,7 +136,7 @@ static int comparar_registros(const void *a, const void *b) {
     return 0;
 }
 
-// Chave primária de um registro: idPoPs nos PoPs, par (idPoPs, idPoPsConectado) nas conexões.
+// Chave primária de um registro: idPoPs nos PoPs, par (idPoPs, idPoPsConectado) nas conexões
 typedef struct {
     int32_t origem;
     int32_t destino;
@@ -151,7 +149,7 @@ static int comparar_chaves(const void *a, const void *b) {
 }
 
 // Conta as chaves primárias distintas (nroPoPs ou nroPares do arquivo novo), ordenando uma cópia
-// das chaves e contando as trocas de valor. Retorna -1 se faltar memória.
+// das chaves e contando as trocas de valor. Retorna -1 se faltar memória
 static int contar_distintos(const void *vetor, size_t quantidade, int tipo) {
     if (quantidade == 0)
         return 0;
@@ -175,7 +173,7 @@ static int contar_distintos(const void *vetor, size_t quantidade, int tipo) {
     return distintos;
 }
 
-// Garante espaço para mais um elemento, dobrando a capacidade. Retorna NULL se faltar memória.
+// Garante espaço para mais um elemento, dobrando a capacidade. Retorna NULL se faltar memória
 static void *reservar(void *vetor, size_t usados, size_t *capacidade, size_t tamanho) {
     if (usados < *capacidade)
         return vetor;
@@ -186,7 +184,7 @@ static void *reservar(void *vetor, size_t usados, size_t *capacidade, size_t tam
     return novo;
 }
 
-// Lê para a RAM todas as conexões ativas (o cursor já está no RRN 0). Retorna 0 em erro.
+// Lê para a RAM todas as conexões ativas (o cursor já está no RRN 0). Retorna 0 em erro
 static int carregar_conexoes(FILE *f, registro_dados **vetor, size_t *quantidade) {
     registro_cabecalho cabecalho;
     size_t capacidade = 0;
@@ -210,7 +208,7 @@ static int carregar_conexoes(FILE *f, registro_dados **vetor, size_t *quantidade
     return 1;
 }
 
-// Lê para a RAM todos os PoPs ativos, com os nomes alocados. Retorna 0 em erro.
+// Lê para a RAM todos os PoPs ativos, com os nomes alocados. Retorna 0 em erro
 static int carregar_pops(FILE *f, dados_pops **vetor, size_t *quantidade) {
     cabecalho_pops cabecalho;
     size_t capacidade = 0;
@@ -236,7 +234,7 @@ static int carregar_pops(FILE *f, dados_pops **vetor, size_t *quantidade) {
     return 1;
 }
 
-// Grava o conectaPoPs ordenado: cabeçalho e registros em sequência, sem fseek entre eles.
+// Grava o conectaPoPs ordenado: cabeçalho e registros em sequência, sem fseek entre eles
 static int gravar_conexoes(FILE *saida, registro_dados *vetor, size_t quantidade) {
     registro_cabecalho cabecalho;
     inicializar_cabecalho(&cabecalho);
@@ -252,7 +250,7 @@ static int gravar_conexoes(FILE *saida, registro_dados *vetor, size_t quantidade
     return !ferror(saida);
 }
 
-// Grava o PoPs ordenado e compactado: cada registro ocupa só o espaço que usa.
+// Grava o PoPs ordenado e compactado: cada registro ocupa só o espaço que usa
 static int gravar_pops(FILE *saida, dados_pops *vetor, size_t quantidade) {
     cabecalho_pops cabecalho;
     inicializar_cabecalho_pops(&cabecalho);
@@ -282,7 +280,7 @@ void funcionalidade15(const char *entrada, int tipo_arquivo, const char *saida,
     }
 
     // A entrada só é lida. Todos os registros ativos vão para a RAM e o arquivo é fechado antes
-    // de criar a saída, então a saída pode até ter o mesmo nome da entrada.
+    // de criar a saída, então a saída pode até ter o mesmo nome da entrada
     registro_dados *conexoes = NULL;
     dados_pops *pops = NULL;
     size_t quantidade = 0;
@@ -304,7 +302,7 @@ void funcionalidade15(const char *entrada, int tipo_arquivo, const char *saida,
     }
 
     // O novo binário é criado do zero (wb). O cabeçalho é gravado com status '0' e só depois
-    // dos registros o status passa a '1'.
+    // dos registros o status passa a '1'
     if (ok) {
         FILE *f = fopen(saida, "wb");
         ok = f != NULL && (tipo_arquivo == TIPO_POPS ? gravar_pops(f, pops, quantidade)

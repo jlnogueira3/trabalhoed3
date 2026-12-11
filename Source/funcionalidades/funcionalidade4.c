@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 4: acesso direto a um registro do conectaPoPs pelo RRN.
+// Funcionalidade 4: acesso direto a um registro do conectaPoPs pelo RRN
 
 #include <stdio.h>
 

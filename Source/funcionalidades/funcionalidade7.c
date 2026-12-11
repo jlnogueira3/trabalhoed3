@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 7: n atualizações no conectaPoPs, cada uma com critérios e novos valores.
+// Funcionalidade 7: n atualizações no conectaPoPs, cada uma com critérios e novos valores
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,14 +11,14 @@
 #include "fornecidas.h"
 #include "funcionalidades.h"
 
-// Converte o novo valor de um campo inteiro. String vazia representa NULO.
+// Converte o novo valor de um campo inteiro. String vazia representa NULO
 static int converter_campo_inteiro(const char *valor) {
     if (valor[0] == '\0')
         return VALOR_NULO_INTEIRO;
     return (int)strtol(valor, NULL, 10);
 }
 
-// Aplica os novos valores ao registro em memória.
+// Aplica os novos valores ao registro em memória
 static void aplicar_atualizacoes(registro_dados *dado, const chave_valor *atualizacoes,
                                  int quantidade) {
     for (int j = 0; j < quantidade; j++) {

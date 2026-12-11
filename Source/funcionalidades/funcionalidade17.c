@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 17: monta o grafo da rede e exibe, para cada PoP com enlaces, seus vizinhos.
+// Funcionalidade 17: monta o grafo da rede e exibe, para cada PoP com enlaces, seus vizinhos
 
 #include <inttypes.h>
 #include <stdio.h>

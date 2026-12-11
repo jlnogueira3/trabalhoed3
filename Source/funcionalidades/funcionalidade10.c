@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 10: exibe todos os registros ativos do arquivo de PoPs.
+// Funcionalidade 10: exibe todos os registros ativos do arquivo de PoPs
 
 #include <stdio.h>
 
@@ -20,7 +18,7 @@ void funcionalidade10(const char *binario) {
     }
 
     // Varredura sequencial do primeiro registro até proxByteOffset. O cursor só é movido com
-    // fseek para pular um registro removido (ou a sobra de lixo de um ativo), em ler_proximo_pops.
+    // fseek para pular um registro removido (ou a sobra de lixo de um ativo), em ler_proximo_pops
     int encontrados = 0;
     int64_t pos = CABECALHO_POPS;
     while (pos < cabecalho.proxByteOffset) {

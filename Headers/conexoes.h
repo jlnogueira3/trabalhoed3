@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Arquivo de dados conectaPoPs (trabalho 1): cabeçalho, registros de tamanho fixo e critérios.
+// Arquivo de dados conectaPoPs (trabalho 1): cabeçalho, registros de tamanho fixo e critérios
 #ifndef TRABALHOED3_CONEXOES_H
 #define TRABALHOED3_CONEXOES_H
 
@@ -51,38 +49,38 @@ typedef struct chave_valor {
     char valor[50];
 } chave_valor;
 
-// Preenche o cabeçalho de um arquivo novo, ainda inconsistente e sem registros.
+// Preenche o cabeçalho de um arquivo novo, ainda inconsistente e sem registros
 void inicializar_cabecalho(registro_cabecalho *cabecalho);
 
 // Lê o cabeçalho a partir da posição corrente, que deve ser o byte 0 (logo após o fopen).
 // O status é lido primeiro; os demais campos só são lidos se o arquivo estiver consistente.
-// Retorna 1 em sucesso e deixa o cursor no início do primeiro registro (RRN 0).
+// Retorna 1 em sucesso e deixa o cursor no início do primeiro registro (RRN 0)
 int leitura_cabecalho(FILE *f, registro_cabecalho *cabecalho);
 
-// Grava o cabeçalho na posição corrente, campo a campo.
+// Grava o cabeçalho na posição corrente, campo a campo
 void escrever_cabecalho(const registro_cabecalho *cabecalho, FILE *f);
 
-// Volta ao byte 0, regrava o cabeçalho inteiro e força a gravação no disco.
+// Volta ao byte 0, regrava o cabeçalho inteiro e força a gravação no disco
 void salvar_cabecalho(FILE *f, const registro_cabecalho *cabecalho);
 
-// Calcula o byte offset do registro de RRN informado.
+// Calcula o byte offset do registro de RRN informado
 long posicao_registro(int rrn);
 
 // Lê o registro na posição corrente. Se ele estiver removido, só o byte 'removido' é lido e o
-// restante é pulado com fseek. Retorna LEITURA_OK, LEITURA_REMOVIDO ou LEITURA_ERRO.
+// restante é pulado com fseek. Retorna LEITURA_OK, LEITURA_REMOVIDO ou LEITURA_ERRO
 int leitura_dados(registro_dados *dados, FILE *f);
 
-// Grava um registro completo na posição corrente.
+// Grava um registro completo na posição corrente
 void escrever_dados(const registro_dados *dados, FILE *f);
 
-// Imprime um registro, trocando os valores nulos por NULO.
+// Imprime um registro, trocando os valores nulos por NULO
 void print_dados(const registro_dados *dados);
 
 // Lê 'quantidade' pares campo/valor da entrada padrão. NULO vira string vazia.
-// Retorna um vetor alocado (liberar com free) ou NULL se a quantidade for inválida.
+// Retorna um vetor alocado (liberar com free) ou NULL se a quantidade for inválida
 chave_valor *ler_pares(int quantidade);
 
-// Retorna 1 se o registro atende a todos os critérios e 0 caso contrário.
+// Retorna 1 se o registro atende a todos os critérios e 0 caso contrário
 int atende_criterios(const registro_dados *dado, const chave_valor *criterios, int quantidade);
 
 #endif // TRABALHOED3_CONEXOES_H

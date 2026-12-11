@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 9: cria o índice primário (idPoPs, byteoffset) a partir do arquivo de PoPs.
+// Funcionalidade 9: cria o índice primário (idPoPs, byteoffset) a partir do arquivo de PoPs
 
 #include <stdio.h>
 
@@ -22,7 +20,7 @@ void funcionalidade9(const char *binario, const char *nome_indice) {
     }
 
     // Leitura sequencial do primeiro registro até proxByteOffset. Cada registro ativo gera uma
-    // entrada, inserida já na posição ordenada por idPoPs.
+    // entrada, inserida já na posição ordenada por idPoPs
     indice_pops indice = {NULL, 0, 0};
     int64_t pos = CABECALHO_POPS;
     int ok = 1;

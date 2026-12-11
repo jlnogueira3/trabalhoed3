@@ -1,10 +1,8 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 // Funcionalidade 19: fluxo máximo entre pares de PoPs (Edmonds-Karp: Ford-Fulkerson com busca em
-// largura), com a velocidade dos enlaces como capacidade.
+// largura), com a velocidade dos enlaces como capacidade
 
 #include <inttypes.h>
 #include <stdint.h>
@@ -21,7 +19,7 @@
 #define CONSULTA_OK 2
 
 // Arco da rede residual. Os dois sentidos de um enlace ficam em posições vizinhas (2k e 2k+1),
-// então o arco inverso de i é i ^ 1.
+// então o arco inverso de i é i ^ 1
 typedef struct {
     size_t destino;
     size_t seguinte;      // próximo arco do mesmo vértice, ou SIZE_MAX no fim da lista
@@ -44,7 +42,7 @@ static void liberar_residual(rede_residual *residual) {
 }
 
 // Monta a rede residual com as capacidades originais. Como o enlace não tem sentido, os dois
-// arcos começam com a mesma capacidade. Retorna 0 se faltar memória.
+// arcos começam com a mesma capacidade. Retorna 0 se faltar memória
 static int montar_residual(const grafo *rede, rede_residual *residual) {
     size_t quantidade = rede->quantidade, total = 0;
     residual->quantidade = quantidade;
@@ -85,7 +83,7 @@ static int montar_residual(const grafo *rede, rede_residual *residual) {
 }
 
 // Busca em largura da origem ao destino, guardando em 'pais' o arco de chegada de cada vértice.
-// Com exigir_capacidade, só usa arcos com capacidade restante (caminho aumentante).
+// Com exigir_capacidade, só usa arcos com capacidade restante (caminho aumentante)
 static int buscar_caminho(rede_residual *residual, size_t origem, size_t destino,
                           int exigir_capacidade) {
     // SIZE_MAX marca os vértices que ainda não foram alcançados
@@ -110,7 +108,7 @@ static int buscar_caminho(rede_residual *residual, size_t origem, size_t destino
     return 0;
 }
 
-// Calcula o fluxo máximo entre duas pontas distintas, em Mbps.
+// Calcula o fluxo máximo entre duas pontas distintas, em Mbps
 static int fluxo_maximo(const grafo *rede, size_t origem, size_t destino, uint64_t *total) {
     if (origem == destino)
         return CONSULTA_AUSENTE;

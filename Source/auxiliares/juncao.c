@@ -1,7 +1,5 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 #include "juncao.h"
 
@@ -18,20 +16,20 @@
 #define LEITOR_FIM 0
 #define LEITOR_DADO 1
 
-// Leitor sequencial do conectaPoPs: quantos RRNs ainda faltam ler.
+// Leitor sequencial do conectaPoPs: quantos RRNs ainda faltam ler
 typedef struct {
     FILE *arquivo;
     int restantes;
 } leitor_conexoes;
 
-// Leitor sequencial do PoPs: byte offset do próximo registro e fim da área de dados.
+// Leitor sequencial do PoPs: byte offset do próximo registro e fim da área de dados
 typedef struct {
     FILE *arquivo;
     int64_t posicao;
     int64_t fim;
 } leitor_pops;
 
-// Devolve a próxima conexão ativa. Os removidos são pulados por leitura_dados.
+// Devolve a próxima conexão ativa. Os removidos são pulados por leitura_dados
 static int proxima_conexao(leitor_conexoes *leitor, registro_dados *dado) {
     // restantes conta todos os RRNs, inclusive os removidos
     while (leitor->restantes > 0) {
@@ -46,7 +44,7 @@ static int proxima_conexao(leitor_conexoes *leitor, registro_dados *dado) {
 }
 
 // Devolve o próximo PoP ativo. Os nomes passam a ser de quem chamou (liberar com
-// destroi_dados_pops).
+// destroi_dados_pops)
 static int proximo_pop(leitor_pops *leitor, dados_pops *dado) {
     // Avança registro a registro; os removidos são pulados por ler_proximo_pops
     while (leitor->posicao < leitor->fim) {
@@ -60,7 +58,7 @@ static int proximo_pop(leitor_pops *leitor, dados_pops *dado) {
 }
 
 // Percorre os dois arquivos ao mesmo tempo, como um merge: para cada PoP, junta as conexões com
-// o mesmo idPoPs. Uma conexão fica lida antecipadamente em 'corrente'.
+// o mesmo idPoPs. Uma conexão fica lida antecipadamente em 'corrente'
 static int visitar_grupos(leitor_pops *pops, leitor_conexoes *conexoes, int incluir_isolados,
                           visitar_grupo visitar, void *contexto) {
     registro_dados corrente;
@@ -116,7 +114,7 @@ int percorrer_juncao(const entrada_rede *entrada, int incluir_isolados, visitar_
         strcmp(entrada->campo_conexoes, "idPoPs") != 0)
         return 0;
 
-    // Somente leitura. Cada cabeçalho é lido logo após o fopen e deixa o cursor no 1º registro.
+    // Somente leitura. Cada cabeçalho é lido logo após o fopen e deixa o cursor no 1º registro
     FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
     FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
     cabecalho_pops cabecalho_pops;

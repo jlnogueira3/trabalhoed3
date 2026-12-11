@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 6: n inserções no conectaPoPs, reaproveitando o topo da pilha de removidos.
+// Funcionalidade 6: n inserções no conectaPoPs, reaproveitando o topo da pilha de removidos
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,7 +45,7 @@ void funcionalidade6(const char *binario, int n) {
         long pos;
         if (cabecalho.topo_pilha != -1) {
             // Há removido: reaproveita o topo da pilha. Do registro removido só se lê o
-            // encadeamentoPilha (pulando o byte 'removido'), que aponta o novo topo.
+            // encadeamentoPilha (pulando o byte 'removido'), que aponta o novo topo
             pos = posicao_registro(cabecalho.topo_pilha);
             fseek(f, pos + sizeof(char), SEEK_SET);
             if (fread(&cabecalho.topo_pilha, sizeof(int), 1, f) != 1) {

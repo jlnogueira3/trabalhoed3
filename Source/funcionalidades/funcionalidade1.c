@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 1: cria o arquivo binário conectaPoPs a partir do CSV.
+// Funcionalidade 1: cria o arquivo binário conectaPoPs a partir do CSV
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,7 +44,7 @@ void funcionalidade1(const char *csv, const char *binario) {
         dados.unidadeMedida = VALOR_NULO_CHAR;
 
         // Separa os quatro campos trocando cada vírgula por '\0'. Não se usa strtok porque ele
-        // juntaria vírgulas seguidas e perderia os campos vazios.
+        // juntaria vírgulas seguidas e perderia os campos vazios
         char *campo1 = linha;
         char *campo2 = strchr(campo1, ',');
         *campo2++ = '\0';

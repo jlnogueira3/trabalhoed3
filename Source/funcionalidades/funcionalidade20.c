@@ -1,11 +1,9 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 // Funcionalidade 20: menor caminho entre dois PoPs passando obrigatoriamente por um terceiro.
 // O comprimento é a soma das velocidades dos enlaces; usa Dijkstra duas vezes
-// (origem -> parada e parada -> destino).
+// (origem -> parada e parada -> destino)
 
 #include <inttypes.h>
 #include <stdint.h>
@@ -22,13 +20,13 @@
 #define CONSULTA_OK 2
 
 // Distância em Gbps com a parte inteira separada da fração. A fração é sempre múltipla de 1/1024;
-// guardá-la à parte evita perder 1 Mbps quando a parte inteira fica muito grande para um double.
+// guardá-la à parte evita perder 1 Mbps quando a parte inteira fica muito grande para um double
 typedef struct {
     uint64_t inteira;
     double fracao;
 } distancia_gbps;
 
-// Soma duas distâncias e mantém a fração no intervalo [0, 1).
+// Soma duas distâncias e mantém a fração no intervalo [0, 1)
 static distancia_gbps somar_gbps(distancia_gbps a, distancia_gbps b) {
     distancia_gbps soma = {a.inteira + b.inteira, a.fracao + b.fracao};
     if (soma.fracao >= 1) {
@@ -38,21 +36,21 @@ static distancia_gbps somar_gbps(distancia_gbps a, distancia_gbps b) {
     return soma;
 }
 
-// Compara primeiro a parte inteira e usa a fração para desempatar.
+// Compara primeiro a parte inteira e usa a fração para desempatar
 static int distancia_menor(distancia_gbps a, distancia_gbps b) {
     if (a.inteira != b.inteira)
         return a.inteira < b.inteira;
     return a.fracao < b.fracao;
 }
 
-// Estado de cada vértice no Dijkstra.
+// Estado de cada vértice no Dijkstra
 typedef struct {
     distancia_gbps distancia;
     int alcancado;   // já tem uma distância provisória
     int definitivo;  // a menor distância já foi fixada
 } marca_distancia;
 
-// Dijkstra da origem até o destino. Os pesos são não negativos.
+// Dijkstra da origem até o destino. Os pesos são não negativos
 static int dijkstra(const grafo *rede, size_t origem, size_t destino, distancia_gbps *distancia) {
     size_t quantidade = rede->quantidade;
     marca_distancia *marcas = calloc(quantidade, sizeof(*marcas));
@@ -98,7 +96,7 @@ static int dijkstra(const grafo *rede, size_t origem, size_t destino, distancia_
     return resultado;
 }
 
-// Soma origem -> parada e parada -> destino.
+// Soma origem -> parada e parada -> destino
 static int caminho_com_parada(const grafo *rede, size_t origem, size_t destino, size_t parada,
                               distancia_gbps *total) {
     distancia_gbps primeira, segunda;

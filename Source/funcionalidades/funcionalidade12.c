@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 12: n remoções lógicas no arquivo de PoPs, atualizando a lista e o índice.
+// Funcionalidade 12: n remoções lógicas no arquivo de PoPs, atualizando a lista e o índice
 
 #include <stdint.h>
 #include <stdio.h>

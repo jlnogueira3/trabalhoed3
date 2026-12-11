@@ -1,9 +1,7 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 13: n inserções no arquivo de PoPs com Worst Fit, atualizando o índice.
+// Funcionalidade 13: n inserções no arquivo de PoPs com Worst Fit, atualizando o índice
 
 #include <stdio.h>
 

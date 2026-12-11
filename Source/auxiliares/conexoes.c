@@ -1,7 +1,5 @@
-/*
- * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
- *             José Eduardo Constantino Nordemann (NUSP 16877738)
- */
+// Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+//              José Eduardo Constantino Nordemann (NUSP 16877738)
 
 #include "conexoes.h"
 
@@ -13,7 +11,7 @@
 #include "fornecidas.h"
 
 // Valores da especificação para um arquivo novo. Só é usada quando o arquivo é criado
-// (funcionalidades 1 e 15).
+// (funcionalidades 1 e 15)
 void inicializar_cabecalho(registro_cabecalho *cabecalho) {
     cabecalho->status = STATUS_INCONSISTENTE; // arquivo em construção
     cabecalho->topo_pilha = -1;
@@ -22,7 +20,7 @@ void inicializar_cabecalho(registro_cabecalho *cabecalho) {
     cabecalho->nroPares = 0;
 }
 
-// Lê o cabeçalho a partir da posição corrente (byte 0, logo após o fopen).
+// Lê o cabeçalho a partir da posição corrente (byte 0, logo após o fopen)
 int leitura_cabecalho(FILE *f, registro_cabecalho *cabecalho) {
     // Primeiro só o status: se o arquivo estiver inconsistente, os demais campos não são lidos
     if (!ler_status(f))
@@ -36,7 +34,7 @@ int leitura_cabecalho(FILE *f, registro_cabecalho *cabecalho) {
            fread(&cabecalho->nroPares, sizeof(int), 1, f) == 1;
 }
 
-// Grava os campos do cabeçalho na posição corrente, na ordem do disco.
+// Grava os campos do cabeçalho na posição corrente, na ordem do disco
 void escrever_cabecalho(const registro_cabecalho *cabecalho, FILE *f) {
     fwrite(&cabecalho->status, sizeof(char), 1, f);
     fwrite(&cabecalho->topo_pilha, sizeof(int), 1, f);
@@ -45,19 +43,19 @@ void escrever_cabecalho(const registro_cabecalho *cabecalho, FILE *f) {
     fwrite(&cabecalho->nroPares, sizeof(int), 1, f);
 }
 
-// O cabeçalho fica no byte 0: volta ao início, regrava e força a gravação no disco.
+// O cabeçalho fica no byte 0: volta ao início, regrava e força a gravação no disco
 void salvar_cabecalho(FILE *f, const registro_cabecalho *cabecalho) {
     fseek(f, 0, SEEK_SET);
     escrever_cabecalho(cabecalho, f);
     fflush(f);
 }
 
-// Os registros têm tamanho fixo e começam logo após o cabeçalho.
+// Os registros têm tamanho fixo e começam logo após o cabeçalho
 long posicao_registro(int rrn) {
     return (long)TAM_CABECALHO + (long)rrn * TAM_REGISTRO;
 }
 
-// Lê o registro na posição corrente. Ao terminar, o cursor está no início do próximo registro.
+// Lê o registro na posição corrente. Ao terminar, o cursor está no início do próximo registro
 int leitura_dados(registro_dados *dados, FILE *f) {
     // O primeiro byte indica se o registro foi removido
     if (fread(&dados->removido, sizeof(char), 1, f) != 1)
@@ -80,7 +78,7 @@ int leitura_dados(registro_dados *dados, FILE *f) {
     return LEITURA_OK;
 }
 
-// Grava os campos do registro na posição corrente, na ordem do disco.
+// Grava os campos do registro na posição corrente, na ordem do disco
 void escrever_dados(const registro_dados *dados, FILE *f) {
     fwrite(&dados->removido, sizeof(char), 1, f);
     fwrite(&dados->encadeamentoPilha, sizeof(int), 1, f);
@@ -90,7 +88,7 @@ void escrever_dados(const registro_dados *dados, FILE *f) {
     fwrite(&dados->unidadeMedida, sizeof(char), 1, f);
 }
 
-// Imprime um inteiro ou NULO, seguido de espaço.
+// Imprime um inteiro ou NULO, seguido de espaço
 static void print_inteiro(int valor) {
     if (valor == VALOR_NULO_INTEIRO)
         printf("NULO ");
@@ -98,7 +96,7 @@ static void print_inteiro(int valor) {
         printf("%d ", valor);
 }
 
-// Imprime os quatro campos de dados em uma linha.
+// Imprime os quatro campos de dados em uma linha
 void print_dados(const registro_dados *dados) {
     print_inteiro(dados->idPoPs);
     print_inteiro(dados->idPoPsConectado);
@@ -109,7 +107,7 @@ void print_dados(const registro_dados *dados) {
         printf("\"%c\"\n", dados->unidadeMedida);
 }
 
-// Lê os pares campo/valor. Só unidadeMedida vem entre aspas; os demais campos são inteiros.
+// Lê os pares campo/valor. Só unidadeMedida vem entre aspas; os demais campos são inteiros
 chave_valor *ler_pares(int quantidade) {
     if (quantidade <= 0)
         return NULL;
@@ -131,14 +129,14 @@ chave_valor *ler_pares(int quantidade) {
     return pares;
 }
 
-// Converte o valor de um critério inteiro. String vazia representa NULO.
+// Converte o valor de um critério inteiro. String vazia representa NULO
 static long valor_inteiro(const char *valor) {
     if (valor[0] == '\0')
         return VALOR_NULO_INTEIRO;
     return strtol(valor, NULL, 10);
 }
 
-// Compara cada critério com o campo correspondente. Campo desconhecido nunca atende.
+// Compara cada critério com o campo correspondente. Campo desconhecido nunca atende
 int atende_criterios(const registro_dados *dado, const chave_valor *criterios, int quantidade) {
     // Basta um critério falhar para o registro não atender
     for (int j = 0; j < quantidade; j++) {
