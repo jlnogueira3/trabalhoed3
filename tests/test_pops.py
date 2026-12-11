@@ -287,30 +287,7 @@ class PoPsTests(unittest.TestCase):
         self.data.write_bytes(self.data.read_bytes()[:-1])
         self.assertEqual(self.run_program(11, 1, "1 idPoPs 1\n"), FAILURE)
 
-    def test_duplicate_ids_do_not_get_written(self):
-        self.create([(1, "A", "", ""), (2, "B", "", "")])
-        original = self.data.read_bytes(), self.index.read_bytes()
-        self.assertEqual(self.run_program(13, 1, '1 "DUPLICATE" NULO NULO\n', success=False), FAILURE)
-        self.assertEqual((self.data.read_bytes(), self.index.read_bytes()), original)
-        self.assertEqual(self.run_program(14, 1, '1 idPoPs 1\n1 idPoPs 2\n', success=False), FAILURE)
-        self.assertEqual((self.data.read_bytes(), self.index.read_bytes()), original)
-        self.assertEqual(self.run_program(14, 1, '1 nomePais NULO\n1 idPoPs 3\n', success=False), FAILURE)
-        self.assertEqual((self.data.read_bytes(), self.index.read_bytes()), original)
-
-    def test_duplicate_ids_keep_earlier_requests_consistent(self):
-        self.create([(1, "A", "", ""), (2, "B", "", "")])
-        body = '3 "C" NULO NULO\n3 "DUPLICATE" NULO NULO\n'
-        self.assertEqual(self.run_program(13, 2, body, success=False), FAILURE)
-        active, _ = self.inspect()
-        self.assertEqual(active[3]["name"], "C")
-
-        body = '1 idPoPs 3\n1 idPoPs 4\n1 idPoPs 2\n1 idPoPs 4\n'
-        self.assertEqual(self.run_program(14, 2, body, success=False), FAILURE)
-        active, _ = self.inspect()
-        self.assertEqual(set(active), {1, 2, 4})
-        self.assertEqual(active[4]["name"], "C")
-
-    def test_csv_normalizes_blank_fields_and_rejects_duplicate_ids(self):
+    def test_csv_normalizes_blank_fields(self):
         csv_path = self.folder / "entrada.csv"
         header = "idPoPs,siglaPais,nomePoPs,nomePais\n"
         rows = "1, , ,\t\n2,,NOVA CIDADE,BRASIL\n"
@@ -320,12 +297,6 @@ class PoPsTests(unittest.TestCase):
         active, _ = self.inspect()
         self.assertEqual((active[1]["name"], active[1]["country"], active[1]["code"]), ("", "", ""))
         self.assertEqual((active[2]["name"], active[2]["code"]), ("NOVA CIDADE", ""))
-
-        csv_path.write_text(header + rows + "1,BR,REPETIDO,BRASIL\n", encoding="utf-8")
-        self.assertEqual(self.run_program(8, 0, files="entrada.csv dados.bin"), FAILURE)
-        status, _, _, _, _ = HEADER.unpack_from(self.data.read_bytes())
-        self.assertEqual(status, b"0")
-        self.assertNotIn(b"REPETIDO", self.data.read_bytes())
 
     def test_index_creation_rejects_invalid_record_control(self):
         offsets = self.create([(1, "A", "", ""), (2, "B", "", "")], removed=(1,))

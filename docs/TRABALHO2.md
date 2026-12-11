@@ -97,7 +97,7 @@ O índice contém somente registros ativos, em ordem crescente de ID.
 
 O índice é carregado em memória. Antes de uma busca, todos os critérios são
 examinados para identificar `idPoPs`, mesmo quando ele não é o primeiro campo.
-Quando presente, usa-se busca linear no índice em memória, acessando diretamente
+Quando presente, usa-se busca binária no índice em memória (sempre ordenado), acessando diretamente
 o offset encontrado e conferindo os demais critérios. Sem ID, a busca é sequencial
 no arquivo de dados. Registros removidos têm somente o controle lido; o restante
 é pulado por posicionamento no arquivo.

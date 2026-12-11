@@ -24,32 +24,42 @@ Ele cobre dois trabalhos da disciplina:
 
 ## Funcionalidades
 
-Cada funcionalidade é indicada abaixo no formato `N.arquivo`, onde `N` é o número
-da funcionalidade e `arquivo` é o módulo de `Source/` que a implementa.
+Cada funcionalidade `N` está em `Source/funcionalidades/funcionalidadeN.c`.
 
-### Trabalho 1
+### Trabalho 1 (arquivo conectaPoPs)
 
-| Código | Funcionalidade | Arquivo | Descrição |
-|:---:|---|---|---|
-| `1` | CSV → binário | `1.criacao` | Lê um CSV e gera o arquivo binário correspondente. |
-| `2` | Listagem | `2.consulta` | Exibe todos os registros válidos. |
-| `3` | Busca por critérios | `3.consulta` | Busca com um ou mais pares `campo valor`. |
-| `4` | Busca por RRN | `4.consulta` | Acessa diretamente um registro pelo RRN. |
-| `5` | Remoção lógica | `5.manipulacao` | Remove registros que atendem aos critérios e atualiza a pilha de removidos. |
-| `6` | Inserção | `6.manipulacao` | Insere registros, reutilizando posições removidas quando possível. |
-| `7` | Atualização | `7.manipulacao` | Atualiza os campos dos registros que atendem aos critérios. |
+| Código | Funcionalidade | Descrição |
+|:---:|---|---|
+| `1` | CSV → binário | Lê um CSV e gera o arquivo binário correspondente. |
+| `2` | Listagem | Exibe todos os registros válidos. |
+| `3` | Busca por critérios | Busca sequencial com um ou mais pares `campo valor`. |
+| `4` | Busca por RRN | Acessa diretamente um registro pelo RRN. |
+| `5` | Remoção lógica | Remove registros que atendem aos critérios e atualiza a pilha de removidos. |
+| `6` | Inserção | Insere registros, reutilizando o topo da pilha de removidos quando possível. |
+| `7` | Atualização | Atualiza os campos dos registros que atendem aos critérios. |
 
-### Trabalho 2
+### Trabalho 2 (arquivo PoPs e índice primário)
 
-| Código | Funcionalidade | Arquivo | Descrição |
-|:---:|---|---|---|
-| `8` | CSV → dados PoPs | `8.pops_criacao` | Lê o CSV de PoPs e gera o arquivo de dados. |
-| `9` | Criação do índice | `9.pops_criacao` | Gera o índice primário `indexaPoPs` a partir do arquivo de dados. |
-| `10` | Listagem de PoPs | `10.pops_consulta` | Lista os PoPs válidos do arquivo de dados. |
-| `11` | Busca de PoPs | `11.pops_consulta` | Busca com todos os critérios; usa o índice quando há `idPoPs`. |
-| `12` | Remoção de PoPs | `12.pops_manipulacao` | Remove logicamente os registros, coloca o espaço na lista de removidos e tira a chave do índice. |
-| `13` | Inserção de PoPs | `13.pops_manipulacao` | Insere com Worst Fit; quando nenhum espaço serve, grava no final. |
-| `14` | Atualização de PoPs | `14.pops_manipulacao` | Atualiza no próprio espaço ou remove e reinsere quando o registro cresce. |
+| Código | Funcionalidade | Descrição |
+|:---:|---|---|
+| `8` | CSV → dados PoPs | Lê o CSV de PoPs e gera o arquivo de dados. |
+| `9` | Criação do índice | Gera o índice primário `indexaPoPs` a partir do arquivo de dados. |
+| `10` | Listagem de PoPs | Lista os PoPs válidos do arquivo de dados. |
+| `11` | Busca de PoPs | Com `idPoPs`, busca binária no índice; sem `idPoPs`, busca sequencial. |
+| `12` | Remoção de PoPs | Remove logicamente, coloca o espaço na lista de removidos e tira a chave do índice. |
+| `13` | Inserção de PoPs | Insere com Worst Fit; quando nenhum espaço serve, grava no final. |
+| `14` | Atualização de PoPs | Atualiza no próprio espaço ou remove e reinsere quando o registro cresce. |
+
+### Trabalho 3 (ordenação, junção e grafo)
+
+| Código | Funcionalidade | Descrição |
+|:---:|---|---|
+| `15` | Ordenação | Ordena em RAM os registros ativos e grava um novo binário sem removidos. |
+| `16` | Junção | Junta PoPs e conexões ordenados por `idPoPs`. |
+| `17` | Grafo | Exibe a lista de adjacência da rede. |
+| `18` | Ciclos | Conta os ciclos simples do grafo. |
+| `19` | Fluxo máximo | Fluxo máximo entre pares de PoPs (Edmonds-Karp). |
+| `20` | Caminho com parada | Menor caminho entre dois PoPs passando por um terceiro (Dijkstra). |
 
 Campos nulos são exibidos como `NULO`.
 
@@ -59,35 +69,28 @@ Campos nulos são exibidos como `NULO`.
 
 ```text
 .
+├── main.c                       lê a opção e os argumentos e chama a funcionalidade
 ├── Headers/
-│   ├── fornecidas.h          funções fornecidas pela disciplina
-│   ├── registros.h           estruturas e constantes do trabalho 1
-│   ├── pops.h                estruturas e constantes do trabalho 2
-│   ├── cabecalho.h           cabeçalho do arquivo (trabalho 1)
-│   ├── registro.h            registros de dados (trabalho 1)
-│   ├── criterios.h           critérios de busca e atualização (trabalho 1)
-│   ├── erros.h               mensagens de falha (comum)
-│   ├── criacao.h             funcionalidade 1
-│   ├── consulta.h            funcionalidades 2, 3 e 4
-│   ├── manipulacao.h         funcionalidades 5, 6 e 7
-│   ├── pops_arquivo.h        arquivo e índice de PoPs (trabalho 2)
-│   ├── pops_registro.h       registros de PoPs (trabalho 2)
-│   ├── pops_operacoes.h      busca, remoção e inserção de PoPs (trabalho 2)
-│   ├── pops_entrada.h        leitura da entrada de PoPs (trabalho 2)
-│   ├── pops_criacao.h        funcionalidades 8 e 9
-│   ├── pops_consulta.h       funcionalidades 10 e 11
-│   └── pops_manipulacao.h    funcionalidades 12, 13 e 14
-│
+│   ├── funcionalidades.h        protótipos das funcionalidades 1 a 20
+│   ├── arquivo.h                status do cabeçalho e mensagens de falha (comum)
+│   ├── conexoes.h               arquivo conectaPoPs (trabalho 1)
+│   ├── pops.h                   arquivo de PoPs (trabalho 2)
+│   ├── indice.h                 índice primário de PoPs (trabalho 2)
+│   ├── lista_removidos.h        remoção e inserção com Worst Fit (trabalho 2)
+│   ├── entrada.h                leitura da entrada padrão
+│   ├── juncao.h                 leitura conjunta dos arquivos ordenados (trabalho 3)
+│   ├── grafo.h                  grafo da rede (trabalho 3)
+│   └── fornecidas.h             funções fornecidas pela disciplina
 ├── Source/
-│   ├── main.c                leitura da opção e despacho
-│   ├── fornecidas.c          funções fornecidas (não alteradas)
-│   ├── cabecalho.c, registro.c, criterios.c, erros.c
-│   ├── criacao.c, consulta.c, manipulacao.c
-│   ├── pops_arquivo.c, pops_registro.c, pops_operacoes.c, pops_entrada.c
-│   ├── pops_criacao.c, pops_consulta.c, pops_manipulacao.c
-│   └── conectaPoPs.csv
-│
-├── tests/test_pops.py        testes de integração do trabalho 2
+│   ├── funcionalidades/
+│   │   └── funcionalidade1.c ... funcionalidade20.c
+│   ├── auxiliares/
+│   │   ├── arquivo.c, conexoes.c, pops.c, indice.c, lista_removidos.c
+│   │   ├── entrada.c, juncao.c, grafo.c
+│   │   └── fornecidas.c         funções fornecidas (não alteradas)
+│   ├── conectaPoPs.csv
+│   └── PoPs.csv
+├── tests/test_pops.py           testes de integração do trabalho 2
 ├── CMakeLists.txt
 ├── makefile
 └── README.md
@@ -95,19 +98,20 @@ Campos nulos são exibidos como `NULO`.
 
 ### Organização dos arquivos
 
-Os arquivos são agrupados por tema:
-
-- **`cabecalho`, `registro` e `criterios`**: operações de disco e de busca do trabalho 1.
-- **`erros`**: mensagens padrão de falha e verificação de abertura de arquivo.
-- **`criacao`, `consulta` e `manipulacao`**: funcionalidades 1, 2 a 4 e 5 a 7.
-- **`pops_arquivo`**: cabeçalho, status, abertura e fechamento dos arquivos de dados e de índice, e o índice em memória.
-- **`pops_registro`**: leitura, escrita e impressão de um registro de PoPs.
-- **`pops_operacoes`**: busca, remoção e inserção, incluindo o Worst Fit.
-- **`pops_entrada`**: leitura da entrada padrão, com strings, nulos e validação dos campos.
-- **`pops_criacao`, `pops_consulta` e `pops_manipulacao`**: funcionalidades 8 e 9, 10 e 11, e 12 a 14.
-- **`registros.h` e `pops.h`**: estruturas e constantes de cada trabalho.
-- **`fornecidas.c`**: `BinarioNaTela` e `ScanQuoteString`, fornecidas pela disciplina.
-- **`main.c`**: lê a opção, os argumentos e chama a funcionalidade correspondente.
+- **`funcionalidades/`**: cada arquivo mostra o fluxo completo da sua funcionalidade (abrir,
+  ler o cabeçalho, marcar o status, percorrer ou alterar, gravar o cabeçalho, fechar). Um
+  algoritmo usado por uma única funcionalidade fica no arquivo dela (ordenação na 15, ciclos
+  na 18, fluxo máximo na 19, Dijkstra na 20).
+- **`auxiliares/`**: o que duas ou mais funcionalidades usam, agrupado por tipo de arquivo.
+  - **`arquivo`**: leitura e gravação do byte de status e mensagem de falha.
+  - **`conexoes`**: cabeçalho, registro, impressão e critérios do conectaPoPs.
+  - **`pops`**: cabeçalho, leitura sequencial e direta, escrita, impressão e critérios de PoPs.
+  - **`indice`**: índice em memória (busca binária, inserção e remoção ordenadas), leitura e
+    gravação do arquivo de índice e busca de registros por critérios.
+  - **`lista_removidos`**: remoção lógica e inserção com Worst Fit.
+  - **`entrada`**: leitura de argumentos, quantidades, critérios e registros novos.
+  - **`juncao`**: percorre os dois arquivos ordenados ao mesmo tempo (16 a 20).
+  - **`grafo`**: monta a lista de adjacência a partir da junção (17 a 20).
 
 ---
 
@@ -122,7 +126,8 @@ make
 O comando usado pelo makefile é:
 
 ```bash
-gcc -Wall -Wextra -IHeaders -o programaTrab Source/*.c
+gcc -Wall -Wextra -IHeaders -o programaTrab main.c \
+    Source/funcionalidades/*.c Source/auxiliares/*.c
 ```
 
 As flags `-Wall` e `-Wextra` ativam avisos adicionais, e `-IHeaders` adiciona a pasta de

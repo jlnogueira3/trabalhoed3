@@ -134,12 +134,13 @@ Regras:
 
 ## 11. Estrutura de arquivos
 
-- `main.c` apenas lê a opção, converte os argumentos e chama a funcionalidade. Não declare cabeçalho nem registros no `main`.
-- Protótipos ficam nos arquivos `.h`. Nenhuma função é usada antes de ser declarada.
-- Cada funcionalidade tem seu próprio `.c` em `Source/implementadas/`.
-- Operações de disco compartilhadas ficam em `Source/auxiliares/auxiliar_1.c`.
-- Arquivos de cabeçalho usam include guard no formato `TRABALHOED3_NOME_H`.
-- `Source/fornecidas.c` (com `BinarioNaTela` e `ScanQuoteString`) não é alterado.
+- `main.c` fica na raiz e apenas lê a opção, converte os argumentos e chama a funcionalidade. Não declare cabeçalho nem registros no `main`.
+- Protótipos ficam nos arquivos `.h` de `Headers/`. As funcionalidades estão em `funcionalidades.h`.
+- Cada funcionalidade tem seu próprio arquivo: `Source/funcionalidades/funcionalidadeN.c`, com o fluxo completo visível.
+- O que duas ou mais funcionalidades usam fica em `Source/auxiliares/`, agrupado por tipo de arquivo (`conexoes`, `pops`, `indice`, `lista_removidos`, `juncao`, `grafo`, `entrada`, `arquivo`).
+- Um algoritmo usado por uma única funcionalidade fica como função `static` no arquivo dela.
+- Arquivos de cabeçalho usam include guard no formato `TRABALHOED3_NOME_H`. Includes no formato `#include "nome.h"`, com `-IHeaders`.
+- `Source/auxiliares/fornecidas.c` (com `BinarioNaTela` e `ScanQuoteString`) não é alterado.
 
 ## 12. Ordem no fim da funcionalidade
 
@@ -216,7 +217,7 @@ Quando o grupo tiver mais de um integrante, uma linha por integrante, no mesmo f
   - Funcionalidades somente de leitura (2, 3, 4) **não** alteram o status.
   - Na funcionalidade 1, o cabeçalho é escrito com `status = '0'` antes dos registros e regravado com `status = '1'` no fim (a especificação exige isso). Um parecer defendeu escrever o cabeçalho só no fim, mas ele contraria a especificação. Siga a especificação.
 - **Contador `nroPares` (trabalho 1):** a especificação define `nroPares` como a "quantidade de pares (idPoPs, idPoPsConectado) diferentes que estão armazenados no arquivo de dados". O par não pode se repetir.
-  - **Inserção (funcionalidade 6): sempre incrementar `nroPares`**, tanto quando reaproveita registro removido quanto quando acrescenta no fim. Cada inserção adiciona um par novo. **Hoje a funcionalidade 6 não faz isso: é um erro a corrigir.**
+  - **Inserção (funcionalidade 6): não alterar `nroPares`.** O caso 10 do run.codes (trabalho 1) só bate com o `nroPares` inalterado na inserção.
   - **Remoção (funcionalidade 5): a especificação não diz se o par removido deixa de contar.** A palavra "armazenados" sugere que registros logicamente removidos ainda estão no arquivo, o que mantém o contador. A outra leitura é que só pares de registros válidos contam, e nesse caso a remoção decrementa. Confirme com o monitor antes da correção final e registre a decisão aqui.
 
 ## 17. Apresentação em vídeo (pareceres dos monitores)
@@ -234,12 +235,10 @@ Quando o grupo tiver mais de um integrante, uma linha por integrante, no mesmo f
 - **`fseek` desnecessário no loop:** as funcionalidades 5 e 7 fazem `fseek(f, pos, SEEK_SET)` no início de cada iteração, mesmo quando o cursor já está no registro seguinte. Usar o cursor e chamar `fseek` apenas antes de regravar o registro.
 - **Lixo da remoção:** a funcionalidade 5 grava os 13 bytes de lixo com um `fwrite` por byte. Gravar com um único `fwrite` de um buffer de `'$'`.
 - **Funcionalidade 6:** o `fseek` para `posicao_registro(proxRRN)` está correto, mas precisa de comentário explicando que é o único caso de escrita em posição que não é o cursor atual.
-- **`nroPares` na funcionalidade 6:** verificar a regra com a especificação do trabalho 1 (seção 16).
 - **Funções com efeito colateral não documentado:** `leitura_cabecalho` deixa o ponteiro logo após o cabeçalho. Esse efeito precisa estar escrito no comentário da função.
 - **`filtrar_dados` recebe `registro_dados` por valor.** Passar por ponteiro `const`, como `atende_criterios` já faz, para manter o padrão.
 - **Mensagens de erro e de busca** estão repetidas em várias funcionalidades. Avaliar um helper para "Registro inexistente.".
 - **Cabeçalho com NUSP e nome ausente em todos os arquivos.** Pela restrição [7], é o item de maior risco de nota zero. Corrigir antes de tudo.
-- **`nroPares` não incrementado na funcionalidade 6.** Erro certo (seção 16).
 - **Estrutura de arquivos:** o projeto tem um arquivo por módulo auxiliar, mas `funcionalidade1.c` a `funcionalidade7.c` ficam separados. Agrupar conforme a seção 15.
 - **Comentários de depuração e de primeira pessoa** podem ter sobrado em arquivos antigos. Conferir todos os `.c` e `.h`.
 

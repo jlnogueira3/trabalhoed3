@@ -1,0 +1,42 @@
+/*
+ * Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
+ *             José Eduardo Constantino Nordemann (NUSP 16877738)
+ */
+
+// Funcionalidade 4: acesso direto a um registro do conectaPoPs pelo RRN.
+
+#include <stdio.h>
+
+#include "conexoes.h"
+#include "funcionalidades.h"
+
+void funcionalidade4(const char *binario, int rrn) {
+    // Somente leitura
+    FILE *f = fopen(binario, "rb");
+    registro_cabecalho cabecalho;
+    if (f == NULL || !leitura_cabecalho(f, &cabecalho)) {
+        falha_processamento_arquivo(f);
+        return;
+    }
+
+    // RRN válido: 0 <= rrn < proxRRN
+    if (rrn < 0 || rrn >= cabecalho.proxRRN) {
+        puts(MSG_INEXISTENTE);
+        fclose(f);
+        return;
+    }
+
+    // Acesso direto: o byte offset é calculado a partir do RRN
+    fseek(f, posicao_registro(rrn), SEEK_SET);
+    registro_dados dados;
+    int resultado = leitura_dados(&dados, f);
+    if (resultado == LEITURA_ERRO) {
+        falha_processamento_arquivo(f);
+        return;
+    }
+    if (resultado == LEITURA_REMOVIDO)
+        puts(MSG_INEXISTENTE);
+    else
+        print_dados(&dados);
+    fclose(f);
+}

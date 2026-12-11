@@ -3,8 +3,8 @@
 .PHONY: all run clean
 
 all:
-	gcc -Wall -Wextra -IHeaders -o programaTrab \
-	Source/*.c
+	gcc -Wall -Wextra -IHeaders -o programaTrab main.c \
+	Source/funcionalidades/*.c Source/auxiliares/*.c
 
 run:
 	./programaTrab
