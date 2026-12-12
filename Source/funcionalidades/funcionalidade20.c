@@ -19,7 +19,7 @@
 // Em erro, exibe "Falha na execução da funcionalidade."
 void funcionalidade20(const entrada_rede *entrada, int quantidade_consultas) {
     // O grafo é montado uma vez e usado em todas as consultas
-    // O módulo do grafo lê e fecha os arquivos antes de devolver a rede em RAM.
+    // O módulo do grafo lê e fecha os arquivos antes de devolver a rede em RAM
     grafo *rede = carregar_grafo(entrada);
     int ok = rede != NULL;
 

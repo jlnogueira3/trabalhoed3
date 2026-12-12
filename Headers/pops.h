@@ -118,7 +118,7 @@ void print_dados_pops(const dados_pops *dado);
 // valor em formato inválido nunca atende
 int atende_criterios_pops(const dados_pops *dado, const campo_valor *criterios, int quantidade);
 
-// Nomes não podem conter '|', delimitador reservado no arquivo.
+// Nomes não podem conter '|', delimitador reservado no arquivo
 int nome_pops_valido(const char *nome);
 
 #endif // TRABALHOED3_POPS_H

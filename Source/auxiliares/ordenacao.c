@@ -1,7 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Declara qsort_r na glibc; o contexto continua local à chamada.
+// Declara qsort_r na glibc; o contexto continua local à chamada
 #define _GNU_SOURCE
 
 #include "ordenacao.h"
@@ -253,7 +253,7 @@ int gravar_pops_ordenacao(FILE *saida, dados_pops *vetor, size_t quantidade) {
     return ok;
 }
 
-// Encapsula o comparador e passa os critérios pelo contexto, sem estado global.
+// Encapsula o comparador e passa os critérios pelo contexto, sem estado global
 void ordenar_registros_ativos(void *vetor, size_t quantidade, criterios_ordenacao *criterios) {
     size_t tamanho = criterios->tipo == TIPO_POPS ? sizeof(dados_pops) : sizeof(registro_dados);
     qsort_r(vetor, quantidade, tamanho, comparar_registros, criterios);

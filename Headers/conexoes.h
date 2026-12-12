@@ -102,7 +102,7 @@ int atende_criterios(const registro_dados *dado, const campo_valor *criterios, i
 // inválido é ignorado
 void aplicar_atualizacoes(registro_dados *dado, const campo_valor *atualizacoes, int quantidade);
 
-// Converte unidade vazia em '$'; rejeita mais de um caractere sem alterar *unidade.
+// Converte unidade vazia em '$'; rejeita mais de um caractere sem alterar *unidade
 int converter_unidade_conexao(const char *valor, char *unidade);
 
 #endif // TRABALHOED3_CONEXOES_H

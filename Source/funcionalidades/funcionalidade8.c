@@ -36,7 +36,8 @@ void funcionalidade8(const char *csv, const char *binario) {
     char linha[TAM_LINHA_CSV];
     char *campos[MAX_COLUNAS_CSV];
     colunas_pops colunas;
-    ok = ok && fgets(linha, sizeof(linha), leitura) != NULL && localizar_colunas_pops_csv(linha, &colunas);
+    ok = ok && fgets(linha, sizeof(linha), leitura) != NULL &&
+         localizar_colunas_pops_csv(linha, &colunas);
 
     // Cada linha de dados vira um registro. A escrita é sequencial: o cursor já está no fim do
     // registro anterior, então nenhum fseek é feito dentro do laço

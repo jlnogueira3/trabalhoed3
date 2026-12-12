@@ -14,7 +14,7 @@
 // campos do PoP e, para cada vizinho, idPoPsConectado e velocidade em Mbps
 // Em erro, exibe "Falha na execução da funcionalidade."
 void funcionalidade17(const entrada_rede *entrada) {
-    // O módulo do grafo lê e fecha os arquivos antes de devolver a rede em RAM.
+    // O módulo do grafo lê e fecha os arquivos antes de devolver a rede em RAM
     grafo *rede = carregar_grafo(entrada);
     if (rede == NULL) {
         puts(MSG_FALHA_FUNCIONALIDADE);

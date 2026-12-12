@@ -24,8 +24,8 @@ int remover_registro_pops(FILE *f, cabecalho_pops *cabecalho, indice_pops *indic
 int inserir_registro_pops(FILE *f, cabecalho_pops *cabecalho, indice_pops *indice,
                           dados_pops *dado);
 
-// Atualiza no mesmo espaço ou remove e reinsere por Worst Fit.
-// *realocado indica se o cursor precisa voltar ao ponto de continuação da busca.
+// Atualiza no mesmo espaço ou remove e reinsere por Worst Fit
+// *realocado indica se o cursor precisa voltar ao ponto de continuação da busca
 int atualizar_registro_pops(FILE *f, cabecalho_pops *cabecalho, indice_pops *indice,
                             int64_t pos, dados_pops *dado, const campo_valor *atualizacoes,
                             int quantidade, int *realocado);

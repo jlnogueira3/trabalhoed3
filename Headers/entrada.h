@@ -55,7 +55,7 @@ int atualizar_campos_pops(dados_pops *dado, const campo_valor *campos, int quant
 // vez, seguido de 'quantidade' idPoPs. Retorna 0 se faltar um valor ou se ele for inválido
 int ler_consulta(int32_t ids[], int quantidade);
 
-// Converte texto inteiro ou vazio (NULO -> -1), sem alterar *valor em erro.
+// Converte texto inteiro ou vazio (NULO -> -1), sem alterar *valor em erro
 int converter_inteiro_ou_nulo(const char *campo, int *valor);
 
 #endif // TRABALHOED3_ENTRADA_H

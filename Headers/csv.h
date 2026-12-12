@@ -1,7 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Leitura e montagem de registros a partir dos dois formatos CSV.
+// Leitura e montagem de registros a partir dos dois formatos CSV
 #ifndef TRABALHOED3_CSV_H
 #define TRABALHOED3_CSV_H
 
@@ -24,10 +24,10 @@ typedef struct {
 // ficam como estão. Retorna a quantidade de campos, ou 0 se a linha estiver em branco
 int separar_campos_csv(char *linha, char *campos[], int max);
 
-// Localiza as colunas de PoPs pelos nomes do cabeçalho do CSV.
+// Localiza as colunas de PoPs pelos nomes do cabeçalho do CSV
 int localizar_colunas_pops_csv(char *linha, colunas_pops *colunas);
 
-// Montam registros usando campos emprestados da linha; não alocam nem liberam nomes.
+// Montam registros usando campos emprestados da linha; não alocam nem liberam nomes
 int montar_conexao_csv(char *campos[], int colunas, registro_dados *dados);
 int montar_pop_csv(char *campos[], int quantidade, const colunas_pops *colunas,
                    dados_pops *dado);

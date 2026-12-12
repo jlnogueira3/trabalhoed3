@@ -137,9 +137,8 @@ Regras:
 
 - `main.c` fica na raiz e apenas lê a opção, converte os argumentos e chama a funcionalidade. Não declare cabeçalho nem registros no `main`.
 - Protótipos ficam nos arquivos `.h` de `Headers/`. As funcionalidades estão em `funcionalidades.h`.
-- Cada funcionalidade tem seu próprio arquivo: `Source/funcionalidades/funcionalidadeN.c`, com o fluxo completo visível.
-- O que duas ou mais funcionalidades usam fica em `Source/auxiliares/`, agrupado por tipo de arquivo (`conexoes`, `pops`, `indice`, `lista_removidos`, `juncao`, `grafo`, `entrada`, `arquivo`, `memoria`).
-- Um algoritmo usado por uma única funcionalidade fica como função `static` no arquivo dela.
+- Cada funcionalidade tem seu próprio arquivo: `Source/funcionalidades/funcionalidadeN.c`, que contém só a função `funcionalidadeN`.
+- As funções auxiliares ficam em `Source/auxiliares/`, agrupadas por responsabilidade, mesmo quando uma única funcionalidade as usa (`arquivo`, `conexoes`, `pops`, `indice`, `lista_removidos`, `pilha_removidos`, `entrada`, `csv`, `ordenacao`, `juncao`, `grafo`, `ciclos`, `fluxo`, `caminhos`, `memoria`). Os detalhes internos de cada módulo ficam `static` nele.
 - Arquivos de cabeçalho usam include guard no formato `TRABALHOED3_NOME_H`. Includes no formato `#include "nome.h"`, com `-IHeaders`.
 - `Source/auxiliares/fornecidas.c` (com `BinarioNaTela` e `ScanQuoteString`) não é alterado.
 - Cada `.h` declara só as funções do seu `.c`. Não declare protótipos de um módulo dentro de outro.

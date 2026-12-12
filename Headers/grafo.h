@@ -43,8 +43,8 @@ typedef struct grafo {
     adjacencia_grafo *nos;     // um único bloco com os nós de todas as listas
 } grafo;
 
-// Abre os dois arquivos ordenados com rb, monta o grafo e fecha os arquivos.
-// Retorna NULL em erro; em sucesso, liberar com destruir_grafo.
+// Abre os dois arquivos ordenados com rb, monta o grafo e fecha os arquivos
+// Retorna NULL em erro; em sucesso, liberar com destruir_grafo
 grafo *carregar_grafo(const entrada_rede *entrada);
 
 // Libera os vértices, os nomes e as adjacências. Aceita NULL

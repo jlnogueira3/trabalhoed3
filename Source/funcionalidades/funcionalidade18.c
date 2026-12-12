@@ -16,7 +16,7 @@
 // Monta o grafo a partir dos dois arquivos ordenados e exibe a quantidade de ciclos simples
 // Em erro, exibe "Falha na execução da funcionalidade."
 void funcionalidade18(const entrada_rede *entrada) {
-    // O módulo do grafo lê e fecha os arquivos antes de devolver a rede em RAM.
+    // O módulo do grafo lê e fecha os arquivos antes de devolver a rede em RAM
     grafo *rede = carregar_grafo(entrada);
     uint64_t total;
     if (rede != NULL && contar_ciclos(rede, &total))

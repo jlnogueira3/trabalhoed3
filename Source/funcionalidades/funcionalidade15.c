@@ -54,8 +54,9 @@ void funcionalidade15(const char *entrada, int tipo_arquivo, const char *saida,
     // dos registros o status passa a '1'
     if (ok) {
         FILE *f = fopen(saida, "wb");
-        ok = f != NULL && (tipo_arquivo == TIPO_POPS ? gravar_pops_ordenacao(f, pops, quantidade)
-                                                     : gravar_conexoes_ordenacao(f, conexoes, quantidade)) &&
+        ok = f != NULL &&
+             (tipo_arquivo == TIPO_POPS ? gravar_pops_ordenacao(f, pops, quantidade)
+                                        : gravar_conexoes_ordenacao(f, conexoes, quantidade)) &&
              fflush(f) == 0 && marcar_status(f, STATUS_CONSISTENTE);
         if (f != NULL && fclose(f) != 0)
             ok = 0;
