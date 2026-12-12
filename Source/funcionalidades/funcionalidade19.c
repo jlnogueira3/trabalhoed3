@@ -18,8 +18,12 @@
 // funcionalidade."
 void funcionalidade19(const entrada_rede *entrada, int quantidade_consultas) {
     // O grafo é montado uma vez e usado em todas as consultas
-    // O módulo do grafo lê e fecha os arquivos antes de devolver a rede em RAM
-    grafo *rede = carregar_grafo(entrada);
+    // Somente leitura: os dois arquivos são abertos aqui, lidos por inteiro para montar o grafo e
+    // fechados antes das consultas
+    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
+    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
+    grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
+    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
     int ok = rede != NULL;
 
     // Cada iteração lê uma linha "número origem destino" e exibe o fluxo máximo do par

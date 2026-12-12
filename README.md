@@ -126,8 +126,8 @@ Campos nulos são exibidos como `NULO`.
     o contexto do `qsort_r` continua local, sem variável global.
   - **`juncao`**: leitor que percorre os dois arquivos ordenados ao mesmo tempo e entrega
     cada PoP com as suas conexões (16 a 20), além da impressão da linha da funcionalidade 16.
-  - **`grafo`**: abre os dois arquivos, monta a lista de adjacência e fecha os arquivos antes
-    de devolver a rede em RAM (17 a 20).
+    Os arquivos são abertos e fechados pela funcionalidade.
+  - **`grafo`**: monta a lista de adjacência a partir da junção (17 a 20).
   - **`ciclos`**, **`fluxo`** e **`caminhos`**: algoritmos das funcionalidades 18, 19 e 20,
     respectivamente. Suas estruturas e rotinas internas ficam privadas nos módulos.
   - **`memoria`**: crescimento de vetores e cópia de textos, usados por vários módulos.

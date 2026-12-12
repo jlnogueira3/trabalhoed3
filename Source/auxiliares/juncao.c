@@ -83,7 +83,7 @@ void liberar_juncao(juncao *estado) {
     estado->capacidade = 0;
 }
 
-// Fecha o par de arquivos aberto pela funcionalidade 16 ou pelo carregador do grafo
+// Os arquivos são fechados pela funcionalidade que os abriu, por meio desta função
 void fechar_arquivos_juncao(FILE *arquivo_pops, FILE *arquivo_conexoes) {
     if (arquivo_pops != NULL)
         fclose(arquivo_pops);
