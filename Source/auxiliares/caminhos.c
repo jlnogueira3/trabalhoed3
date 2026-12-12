@@ -81,7 +81,7 @@ static int dijkstra(const grafo *rede, size_t origem, size_t destino, distancia_
 // pode repetir PoPs (caso 9 do run.codes). Retorna o primeiro resultado diferente de CONSULTA_OK
 // ou CONSULTA_OK
 int caminho_com_parada(const grafo *rede, size_t origem, size_t destino, size_t parada,
-                              distancia_gbps *total) {
+                       distancia_gbps *total) {
     distancia_gbps primeira, segunda;
     int resultado = dijkstra(rede, origem, parada, &primeira);
     if (resultado != CONSULTA_OK)

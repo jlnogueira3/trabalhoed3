@@ -84,8 +84,9 @@ específico. A saída conserva os nulos no formato binário de origem.
 
 O formato de ambos os arquivos usa I/O binária campo a campo. Confira o
 conteúdo e o cabeçalho final com status `'1'` antes de fechar e chamar
-`BinarioNaTela`. Mantenha o arquivo original íntegro, inclusive se os
-nomes de entrada e saída apontarem para o mesmo arquivo.
+`BinarioNaTela`. Mantenha o arquivo original íntegro. Entrada e saída
+devem ser arquivos diferentes, porque a saída é criada com `wb` e
+substituiria o original.
 
 [TP3, pp. 3–4 e 13–14](SCC0607022026trabalho03.pdf#page=3),
 [TP1, pp. 3–5](SCC0607022026TrabPrat01.pdf#page=3),

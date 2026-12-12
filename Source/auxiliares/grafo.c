@@ -30,7 +30,8 @@ typedef struct construcao_grafo {
 } construcao_grafo;
 
 // Guarda o PoP como vértice (o vértice passa a ser dono dos nomes) e as suas conexões como
-// enlaces. Retorna 0 em erro; nesse caso os nomes do PoP já foram liberados
+// enlaces. Retorna 0 em erro; nesse caso os nomes do PoP já foram liberados ou ficaram no
+// vértice e são liberados por destruir_grafo
 static int guardar_grupo(construcao_grafo *construcao, dados_pops *pop,
                          const registro_dados *conexoes, size_t quantidade) {
     grafo *rede = construcao->rede;

@@ -15,8 +15,9 @@
 
 // Lê da entrada padrão as m linhas "prioridade campo", ordena os registros ativos do arquivo
 // 'entrada' (tipo 1: conectaPoPs, tipo 2: PoPs) e grava o resultado no arquivo novo 'saida'
-// O original não é alterado. Exibe BinarioNaTela da saída em sucesso, ou "Falha no
-// processamento do arquivo." em erro, sem criar a saída
+// O original não é alterado (entrada e saída devem ser arquivos diferentes). Exibe
+// BinarioNaTela da saída em sucesso, ou "Falha no processamento do arquivo." em erro. Um erro
+// de leitura não cria a saída; um erro de gravação a deixa com status '0'
 void funcionalidade15(const char *entrada, int tipo_arquivo, const char *saida,
                       int quantidade_chaves) {
     criterios_ordenacao criterios = {NULL, quantidade_chaves, tipo_arquivo};
