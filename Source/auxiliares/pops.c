@@ -9,9 +9,11 @@
 #include <string.h>
 
 #include "arquivo.h"
+#include "entrada.h"
+#include "memoria.h"
 
-// Bloco de crescimento das strings lidas do disco
-#define BLOCO_NOME 64
+// Tamanho do buffer de lixo usado na escrita em blocos
+#define BLOCO_LIXO 64
 
 // Valores da especificação para um arquivo novo. Só é usada quando o arquivo é criado
 // (funcionalidades 8 e 15)
@@ -58,28 +60,24 @@ int posicionar_pops(FILE *f, int64_t pos) {
 
 // Lê uma string terminada por '|'. 'restante' limita a leitura ao espaço do registro, para que
 // uma string sem delimitador não avance sobre o registro seguinte
+// Retorna a string alocada ou NULL em erro
 static char *ler_nome_pops(FILE *f, int32_t *restante) {
-    size_t tamanho = 0, capacidade = BLOCO_NOME;
-    char *nome = malloc(capacidade);
-    if (nome == NULL)
-        return NULL;
+    size_t tamanho = 0, capacidade = 0;
+    char *nome = NULL;
 
-    // Lê um caractere por vez até o delimitador; o vetor cresce em blocos quando enche
+    // Lê um caractere por vez até o delimitador; o vetor cresce quando enche
     while (*restante > 0) {
         int c = fgetc(f);
         (*restante)--;
         if (c == EOF)
             break;
+        char *novo = reservar_vetor(nome, &capacidade, tamanho + 1, sizeof(char));
+        if (novo == NULL)
+            break;
+        nome = novo;
         if (c == '|') {
             nome[tamanho] = '\0';
             return nome;
-        }
-        if (tamanho + 1 == capacidade) {
-            char *novo = realloc(nome, capacidade + BLOCO_NOME);
-            if (novo == NULL)
-                break;
-            nome = novo;
-            capacidade += BLOCO_NOME;
         }
         nome[tamanho++] = (char)c;
     }
@@ -96,8 +94,8 @@ void destroi_dados_pops(dados_pops *dado) {
 }
 
 // Lê o registro da posição corrente. O cursor só é movido com fseek para pular bytes que não
-// são lidos: o conteúdo de um removido ou a sobra de lixo de um ativo
-int ler_proximo_pops(FILE *f, dados_pops *dado) {
+// são lidos: o conteúdo de um removido e, se pular_sobra = 1, a sobra de lixo de um ativo
+static int ler_registro_corrente(FILE *f, dados_pops *dado, int pular_sobra) {
     // Os ponteiros começam nulos para que a liberação seja segura em qualquer caso de erro
     dado->nomePoPs = NULL;
     dado->nomePais = NULL;
@@ -130,12 +128,18 @@ int ler_proximo_pops(FILE *f, dados_pops *dado) {
     }
 
     // Se o registro ocupa um espaço reaproveitado maior que ele (Worst Fit), o fim do espaço é
-    // lixo '$'. Esse é o único caso em que um registro ativo precisa de fseek para o próximo
-    if (restante > 0 && fseek(f, restante, SEEK_CUR) != 0) {
+    // lixo '$'. Na leitura sequencial, esse é o único caso em que um registro ativo precisa de
+    // fseek para chegar ao próximo
+    if (pular_sobra && restante > 0 && fseek(f, restante, SEEK_CUR) != 0) {
         destroi_dados_pops(dado);
         return 0;
     }
     return 1;
+}
+
+// Leitura sequencial: pula a sobra para deixar o cursor no próximo registro
+int ler_proximo_pops(FILE *f, dados_pops *dado) {
+    return ler_registro_corrente(f, dado, 1);
 }
 
 // Acesso direto: posiciona no byte offset e lê o registro
@@ -145,7 +149,7 @@ int ler_registro_pops(FILE *f, int64_t pos, dados_pops *dado) {
         dado->nomePais = NULL;
         return 0;
     }
-    return ler_proximo_pops(f, dado);
+    return ler_registro_corrente(f, dado, 0);
 }
 
 // Lê só os campos de controle do registro em pos (usada na lista de removidos)
@@ -155,6 +159,38 @@ int ler_controle_pops(FILE *f, int64_t pos, dados_pops *dado) {
            fread(&dado->encadeamentoLista, sizeof(int64_t), 1, f) == 1;
 }
 
+// O leitor vai do primeiro registro até o proxByteOffset do cabeçalho
+void iniciar_leitor_pops(leitor_pops *leitor, FILE *f, const cabecalho_pops *cabecalho) {
+    leitor->arquivo = f;
+    leitor->posicao = CABECALHO_POPS;
+    leitor->fim = cabecalho->proxByteOffset;
+}
+
+// Leitura sequencial: o tamanhoRegistro de cada registro diz onde começa o próximo
+int proximo_pop(leitor_pops *leitor, dados_pops *dado, int64_t *pos) {
+    // Avança registro a registro; os removidos são pulados por ler_proximo_pops
+    while (leitor->posicao < leitor->fim) {
+        int64_t inicio = leitor->posicao;
+        if (!ler_proximo_pops(leitor->arquivo, dado))
+            return LEITOR_ERRO;
+        leitor->posicao += dado->tamanhoRegistro;
+        if (dado->removido == REGISTRO_ATIVO) {
+            if (pos != NULL)
+                *pos = inicio;
+            return LEITOR_DADO;
+        }
+    }
+    // O último registro precisa terminar exatamente no fim da área de dados
+    return leitor->posicao == leitor->fim ? LEITOR_FIM : LEITOR_ERRO;
+}
+
+// A sigla nula ocupa dois '$' no disco
+void preencher_sigla_pops(char sigla[3], const char *valor) {
+    sigla[0] = valor[0] == '\0' ? LIXO_POPS : valor[0];
+    sigla[1] = valor[0] == '\0' || valor[1] == '\0' ? LIXO_POPS : valor[1];
+    sigla[2] = '\0';
+}
+
 // Espaço usado: parte fixa mínima (com os dois '|') mais o tamanho dos nomes
 int32_t tamanho_dados_pops(const dados_pops *dado) {
     return (int32_t)(REGISTRO_POPS_MINIMO + strlen(dado->nomePoPs) + strlen(dado->nomePais));
@@ -162,11 +198,11 @@ int32_t tamanho_dados_pops(const dados_pops *dado) {
 
 // Grava o lixo em blocos de um buffer cheio de '$', em vez de um byte por vez
 int escrever_lixo_pops(FILE *f, int32_t quantidade) {
-    char lixo[BLOCO_NOME];
-    memset(lixo, '$', sizeof(lixo));
+    char lixo[BLOCO_LIXO];
+    memset(lixo, LIXO_POPS, sizeof(lixo));
     // Cada iteração grava no máximo um bloco do buffer
     while (quantidade > 0) {
-        size_t parte = quantidade < BLOCO_NOME ? (size_t)quantidade : sizeof(lixo);
+        size_t parte = quantidade < BLOCO_LIXO ? (size_t)quantidade : sizeof(lixo);
         if (fwrite(lixo, sizeof(char), parte, f) != parte)
             return 0;
         quantidade -= (int32_t)parte;
@@ -194,11 +230,15 @@ int escrever_registro_pops(FILE *f, const dados_pops *dado) {
            escrever_lixo_pops(f, dado->tamanhoRegistro - usado);
 }
 
-// Campos vazios (nomes) ou "$$" (sigla) são valores nulos
+// Nomes vazios e sigla "$$" são valores nulos. Uma sigla de um caractere é exibida sem o '$'
+// que a completa no disco
 void imprimir_campos_pops(const dados_pops *dado) {
-    printf("%d %s %s %s", (int)dado->idPoPs, dado->nomePoPs[0] == '\0' ? "NULO" : dado->nomePoPs,
-           dado->nomePais[0] == '\0' ? "NULO" : dado->nomePais,
-           strcmp(dado->siglaPais, "$$") == 0 ? "NULO" : dado->siglaPais);
+    printf("%d %s %s ", (int)dado->idPoPs, dado->nomePoPs[0] == '\0' ? "NULO" : dado->nomePoPs,
+           dado->nomePais[0] == '\0' ? "NULO" : dado->nomePais);
+    if (dado->siglaPais[0] == LIXO_POPS)
+        printf("NULO");
+    else
+        printf("%.*s", dado->siglaPais[1] == LIXO_POPS ? 1 : 2, dado->siglaPais);
 }
 
 // Uma linha por registro
@@ -207,22 +247,27 @@ void print_dados_pops(const dados_pops *dado) {
     putchar('\n');
 }
 
-// Compara cada critério com o campo correspondente. Campo desconhecido nunca atende
-int atende_criterios_pops(const dados_pops *dado, const criterio_pops *criterios, int quantidade) {
+// Compara cada critério com o campo correspondente
+int atende_criterios_pops(const dados_pops *dado, const campo_valor *criterios, int quantidade) {
     // Basta um critério falhar para o registro não atender
     for (int i = 0; i < quantidade; i++) {
         const char *chave = criterios[i].chave, *valor = criterios[i].valor;
+        int32_t id;
+        char sigla[3];
         int atende;
-        if (strcmp(chave, "idPoPs") == 0)
-            atende = dado->idPoPs == strtol(valor, NULL, 10);
-        else if (strcmp(chave, "nomePoPs") == 0)
+        if (strcmp(chave, "idPoPs") == 0) {
+            // idPoPs nunca é nulo: NULO ou um valor que não é inteiro não atende
+            atende = converter_inteiro(valor, &id) && dado->idPoPs == id;
+        } else if (strcmp(chave, "nomePoPs") == 0) {
             atende = strcmp(dado->nomePoPs, valor) == 0;
-        else if (strcmp(chave, "nomePais") == 0)
+        } else if (strcmp(chave, "nomePais") == 0) {
             atende = strcmp(dado->nomePais, valor) == 0;
-        else if (strcmp(chave, "siglaPais") == 0)
-            atende = strcmp(dado->siglaPais, valor[0] == '\0' ? "$$" : valor) == 0;
-        else
+        } else if (strcmp(chave, "siglaPais") == 0) {
+            preencher_sigla_pops(sigla, valor);
+            atende = strlen(valor) <= 2 && strcmp(dado->siglaPais, sigla) == 0;
+        } else {
             atende = 0;
+        }
         if (!atende)
             return 0;
     }

@@ -9,20 +9,21 @@
 #include <string.h>
 
 #include "arquivo.h"
+#include "entrada.h"
+#include "fornecidas.h"
+#include "memoria.h"
 #include "pops.h"
-
-// O vetor do índice cresce em blocos fixos de entradas
-#define BLOCO_INDICE 64
 
 // Lê o status e depois as entradas (idPoPs de 4 bytes e byteoffset de 8 bytes) até o fim
 int carregar_indice_pops(FILE *fi, indice_pops *indice) {
     indice->entradas = NULL;
     indice->quantidade = 0;
     indice->capacidade = 0;
+    indice->quantidade_lida = 0;
     if (!ler_status(fi))
         return 0;
 
-    // O arquivo de índice não guarda a quantidade de entradas: a leitura vai até o fim do arquivo.
+    // O arquivo de índice não guarda a quantidade de entradas: a leitura vai até o fim do arquivo
     // As entradas já estão em ordem no disco, então cada uma é colocada no fim do vetor
     entrada_indice_pops entrada;
     size_t lidos;
@@ -30,16 +31,14 @@ int carregar_indice_pops(FILE *fi, indice_pops *indice) {
         // Uma entrada incompleta indica arquivo truncado
         if (lidos != sizeof(int32_t) || fread(&entrada.byteoffset, sizeof(int64_t), 1, fi) != 1)
             return 0;
-        if (indice->quantidade == indice->capacidade) {
-            size_t capacidade = indice->capacidade + BLOCO_INDICE;
-            entrada_indice_pops *novo = realloc(indice->entradas, capacidade * sizeof(*novo));
-            if (novo == NULL)
-                return 0;
-            indice->entradas = novo;
-            indice->capacidade = capacidade;
-        }
+        entrada_indice_pops *novo = reservar_vetor(indice->entradas, &indice->capacidade,
+                                                   indice->quantidade + 1, sizeof(*novo));
+        if (novo == NULL)
+            return 0;
+        indice->entradas = novo;
         indice->entradas[indice->quantidade++] = entrada;
     }
+    indice->quantidade_lida = indice->quantidade;
     // O laço termina no fim do arquivo ou em erro de leitura
     return !ferror(fi);
 }
@@ -81,14 +80,11 @@ int buscar_indice_pops(const indice_pops *indice, int32_t id, size_t *posicao) {
 
 // Abre espaço na posição certa (achada pela busca binária) deslocando as entradas maiores
 int inserir_indice_pops(indice_pops *indice, int32_t id, int64_t byteoffset) {
-    if (indice->quantidade == indice->capacidade) {
-        size_t capacidade = indice->capacidade + BLOCO_INDICE;
-        entrada_indice_pops *novo = realloc(indice->entradas, capacidade * sizeof(*novo));
-        if (novo == NULL)
-            return 0;
-        indice->entradas = novo;
-        indice->capacidade = capacidade;
-    }
+    entrada_indice_pops *novo = reservar_vetor(indice->entradas, &indice->capacidade,
+                                               indice->quantidade + 1, sizeof(*novo));
+    if (novo == NULL)
+        return 0;
+    indice->entradas = novo;
     size_t posicao;
     buscar_indice_pops(indice, id, &posicao);
     memmove(&indice->entradas[posicao + 1], &indice->entradas[posicao],
@@ -110,6 +106,7 @@ int remover_indice_pops(indice_pops *indice, int32_t id) {
     return 1;
 }
 
+// Libera o vetor e zera os contadores, evitando liberação dupla
 void liberar_indice_pops(indice_pops *indice) {
     free(indice->entradas);
     indice->entradas = NULL;
@@ -117,75 +114,66 @@ void liberar_indice_pops(indice_pops *indice) {
     indice->capacidade = 0;
 }
 
-// Acrescenta um byte offset ao vetor de resultados. Retorna 0 se faltar memória
-static int guardar_posicao(int64_t **posicoes, size_t *encontrados, size_t *capacidade,
-                           int64_t pos) {
-    if (*encontrados == *capacidade) {
-        size_t nova = *capacidade + BLOCO_INDICE;
-        int64_t *novo = realloc(*posicoes, nova * sizeof(int64_t));
-        if (novo == NULL)
-            return 0;
-        *posicoes = novo;
-        *capacidade = nova;
+// O idPoPs é procurado entre todos os critérios antes de qualquer leitura do arquivo de dados
+int iniciar_busca_pops(busca_pops *busca, FILE *f, const cabecalho_pops *cabecalho,
+                       const indice_pops *indice, const campo_valor *criterios, int quantidade,
+                       int cursor_no_inicio) {
+    busca->f = f;
+    busca->criterios = criterios;
+    busca->quantidade = quantidade;
+    busca->por_indice = 0;
+    busca->pos_indice = -1;
+    for (int i = 0; i < quantidade && !busca->por_indice; i++) {
+        if (strcmp(criterios[i].chave, "idPoPs") != 0)
+            continue;
+        // Com idPoPs: busca binária no índice em memória. Como o id é chave primária, no máximo
+        // um registro é lido. Um id NULO ou ausente do índice não acha nada
+        busca->por_indice = 1;
+        int32_t id;
+        size_t entrada;
+        if (converter_inteiro(criterios[i].valor, &id) && buscar_indice_pops(indice, id, &entrada))
+            busca->pos_indice = indice->entradas[entrada].byteoffset;
     }
-    (*posicoes)[(*encontrados)++] = pos;
-    return 1;
+    if (busca->por_indice)
+        return 1;
+
+    // Sem idPoPs: varredura sequencial. O fseek só é feito se o cursor não estiver no primeiro
+    // registro (depois de outra busca ou de uma alteração)
+    iniciar_leitor_pops(&busca->leitor, f, cabecalho);
+    return cursor_no_inicio || posicionar_pops(f, CABECALHO_POPS);
 }
 
-// Guarda só os byte offsets: as funcionalidades 12 e 14 alteram o arquivo depois da busca, e
-// assim um registro realocado mais adiante não é visitado duas vezes
-int buscar_registros_pops(FILE *f, const cabecalho_pops *cabecalho, const indice_pops *indice,
-                          const criterio_pops *criterios, int quantidade, int64_t **posicoes,
-                          size_t *encontrados) {
-    *posicoes = NULL;
-    *encontrados = 0;
-    size_t capacidade = 0;
-    dados_pops dado;
-
-    // Procura o idPoPs entre todos os critérios antes de ler qualquer registro
-    int campo_id = -1;
-    for (int i = 0; i < quantidade && campo_id == -1; i++) {
-        if (strcmp(criterios[i].chave, "idPoPs") == 0)
-            campo_id = i;
+// Entrega um registro por chamada: pelo índice (no máximo um) ou pela varredura sequencial
+int proximo_encontrado_pops(busca_pops *busca, dados_pops *dado, int64_t *pos) {
+    // Pelo índice: acesso direto ao byte offset e conferência dos demais critérios
+    if (busca->por_indice) {
+        if (busca->pos_indice == -1)
+            return LEITOR_FIM;
+        *pos = busca->pos_indice;
+        busca->pos_indice = -1; // a próxima chamada encerra a busca
+        if (!ler_registro_pops(busca->f, *pos, dado))
+            return LEITOR_ERRO;
+        // Um índice desatualizado pode apontar para um registro removido: não é resultado
+        if (dado->removido == REGISTRO_ATIVO &&
+            atende_criterios_pops(dado, busca->criterios, busca->quantidade))
+            return LEITOR_DADO;
+        destroi_dados_pops(dado);
+        return LEITOR_FIM;
     }
 
-    // Com idPoPs: busca binária no índice e leitura de um único registro pelo byte offset.
-    // Como o id é único, os demais critérios só são conferidos nesse registro
-    if (campo_id != -1) {
-        size_t entrada;
-        int32_t id = (int32_t)strtol(criterios[campo_id].valor, NULL, 10);
-        if (!buscar_indice_pops(indice, id, &entrada))
-            return 1; // o id não existe: nenhum registro atende
-        int64_t pos = indice->entradas[entrada].byteoffset;
-        if (!ler_registro_pops(f, pos, &dado))
-            return 0;
-        int atende = atende_criterios_pops(&dado, criterios, quantidade);
-        destroi_dados_pops(&dado);
-        return !atende || guardar_posicao(posicoes, encontrados, &capacidade, pos);
+    // Sequencial: lê os registros ativos até achar um que atenda a todos os critérios
+    int estado;
+    while ((estado = proximo_pop(&busca->leitor, dado, pos)) == LEITOR_DADO) {
+        if (atende_criterios_pops(dado, busca->criterios, busca->quantidade))
+            return LEITOR_DADO;
+        destroi_dados_pops(dado);
     }
+    return estado;
+}
 
-    // Sem idPoPs: percorre o arquivo do primeiro registro até proxByteOffset.
-    // O fseek inicial é necessário porque o cursor pode estar em qualquer lugar após uma alteração
-    int64_t pos = CABECALHO_POPS;
-    if (!posicionar_pops(f, pos))
-        return 0;
-    while (pos < cabecalho->proxByteOffset) {
-        if (!ler_proximo_pops(f, &dado))
-            goto falha;
-        int atende = dado.removido == REGISTRO_ATIVO &&
-                     atende_criterios_pops(&dado, criterios, quantidade);
-        destroi_dados_pops(&dado);
-        if (atende && !guardar_posicao(posicoes, encontrados, &capacidade, pos))
-            goto falha;
-        pos += dado.tamanhoRegistro;
-    }
-    return 1;
-
-falha:
-    free(*posicoes);
-    *posicoes = NULL;
-    *encontrados = 0;
-    return 0;
+// Só a busca sequencial depende da posição do cursor
+int retomar_busca_pops(busca_pops *busca) {
+    return busca->por_indice || posicionar_pops(busca->f, busca->leitor.posicao);
 }
 
 // Abre os dois arquivos para alteração e só marca o status '0' depois que ambos foram lidos
@@ -204,13 +192,31 @@ int iniciar_alteracao_pops(const char *binario, const char *nome_indice, FILE **
 }
 
 // O índice em memória já está ordenado: basta regravá-lo do início ao fim
-int concluir_alteracao_pops(FILE *f, FILE **fi, const char *nome_indice, cabecalho_pops *cabecalho,
-                            const indice_pops *indice) {
-    // freopen com wb zera o arquivo de índice, pois uma remoção deixa o índice menor
-    *fi = freopen(nome_indice, "wb", *fi);
-    if (*fi == NULL || !escrever_indice_pops(*fi, indice))
-        return 0;
-    // O status '1' do arquivo de dados é a última alteração
-    cabecalho->status = STATUS_CONSISTENTE;
-    return salvar_cabecalho_pops(f, cabecalho);
+void finalizar_alteracao_pops(int ok, FILE *f, FILE *fi, const char *binario,
+                              const char *nome_indice, cabecalho_pops *cabecalho,
+                              indice_pops *indice) {
+    if (ok) {
+        // Com menos entradas que o arquivo (remoções), o modo wb zera o índice para que não
+        // sobrem entradas antigas no fim, já que fwrite não diminui o arquivo. Sem remoções, o
+        // arquivo aberto com rb+ é regravado por cima a partir do byte 0
+        if (indice->quantidade < indice->quantidade_lida)
+            fi = freopen(nome_indice, "wb", fi);
+        else
+            ok = fseek(fi, 0, SEEK_SET) == 0;
+        ok = ok && fi != NULL && escrever_indice_pops(fi, indice);
+        // O status '1' do arquivo de dados é a última alteração
+        cabecalho->status = STATUS_CONSISTENTE;
+        ok = ok && salvar_cabecalho_pops(f, cabecalho);
+    }
+    liberar_indice_pops(indice);
+    if (fi != NULL)
+        fclose(fi);
+    if (!ok) {
+        falha_processamento_arquivo(f);
+        return;
+    }
+    // BinarioNaTela abre os arquivos de novo, então só é chamada depois do fclose
+    fclose(f);
+    BinarioNaTela((char *)binario);
+    BinarioNaTela((char *)nome_indice);
 }

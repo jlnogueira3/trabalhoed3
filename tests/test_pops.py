@@ -168,9 +168,9 @@ class PoPsTests(unittest.TestCase):
         self.assertEqual(self.index.read_bytes(), b"1")
         self.assertEqual(self.run_program(11, 1, '1 nomePais "BRAZIL"\n'), MISSING + "\n")
 
-    def test_worst_fit_unordered_list_middle_and_tail(self):
+    def test_worst_fit_ordered_list_uses_head(self):
         offsets = self.create([(1, "A", "", ""), (2, "B", "", ""), (3, "C", "", "")],
-                              removed=(1, 2, 3), spaces={1: 24, 2: 45, 3: 30})
+                              removed=(2, 3, 1), spaces={1: 24, 2: 45, 3: 30})
         end = len(self.data.read_bytes())
         self.run_program(13, 2, '10 "NEW" NULO "BR"\n11 NULO NULO NULO\n')
         active, chain = self.inspect()
@@ -225,13 +225,13 @@ class PoPsTests(unittest.TestCase):
 
     def test_update_relocation_uses_worst_fit_and_updates_index(self):
         offsets = self.create([(1, "A", "", ""), (2, "B", "", ""), (3, "C", "", "")],
-                              removed=(3, 2), spaces={2: 60, 3: 50})
+                              removed=(2, 3), spaces={2: 60, 3: 50})
         self.run_program(14, 1, '1 idPoPs 1\n3 idPoPs 10 nomePoPs "A LONG NAME" nomePais "BRAZIL"\n')
         active, chain = self.inspect()
         self.assertEqual(set(active), {10})
         self.assertEqual(active[10]["offset"], offsets[2])
         self.assertEqual(active[10]["size"], 60)
-        self.assertEqual(chain, [offsets[1], offsets[3]])
+        self.assertEqual(chain, [offsets[3], offsets[1]])
         self.assertEqual(self.run_program(11, 2, '1 idPoPs 1\n1 idPoPs 10\n'),
                          "\n".join([MISSING, "10 A LONG NAME BRAZIL NULO\n"]) + "\n")
 
@@ -312,10 +312,32 @@ class PoPsTests(unittest.TestCase):
                 self.assertEqual(self.run_program(9, 0), FAILURE)
                 self.assertEqual(self.index.read_bytes(), index)
 
+    def test_delete_keeps_list_in_decreasing_size(self):
+        offsets = self.create([(1, "A", "", ""), (2, "BBBBBBBBBB", "", ""), (3, "CCCCC", "", ""),
+                               (4, "DDDDD", "", "")])
+        self.run_program(12, 4, "1 idPoPs 1\n1 idPoPs 2\n1 idPoPs 3\n1 idPoPs 4\n")
+        _, chain = self.inspect()
+        self.assertEqual(chain, [offsets[2], offsets[4], offsets[3], offsets[1]])
+
+    def test_stale_index_pointing_to_removed_record(self):
+        self.create([(1, "A", "BRAZIL", "BR"), (2, "B", "BRAZIL", "BR")])
+        stale = self.index.read_bytes()
+        self.run_program(12, 1, "1 idPoPs 1\n")
+        self.index.write_bytes(stale)
+        self.assertEqual(self.run_program(11, 1, '2 nomePoPs "A" idPoPs 1\n'), MISSING + "\n")
+
+    def test_invalid_criteria_do_not_abort_batch(self):
+        self.create([(1, "A", "BRAZIL", "BR")])
+        self.assertEqual(self.run_program(11, 3, "1 idPoPs NULO\n1 siglaPais \"B\"\n1 idPoPs 1\n"),
+                         "\n".join([MISSING, MISSING, "1 A BRAZIL BR\n"]) + "\n")
+        self.run_program(13, 2, '5 "X|Y" NULO NULO\n6 "Z" NULO NULO\n')
+        active, _ = self.inspect()
+        self.assertEqual(set(active), {1, 6})
+
     def test_invalid_input_rejected(self):
         self.create()
-        self.assertEqual(self.run_program(11, 1, "1 campoInvalido 2\n"), FAILURE)
-        self.assertEqual(self.run_program(11, 1, "1 idPoPs 12abc\n"), FAILURE)
+        self.assertEqual(self.run_program(11, 1, "1 campoInvalido 2\n"), MISSING + "\n")
+        self.assertEqual(self.run_program(11, 1, "1 idPoPs 12abc\n"), MISSING + "\n")
         self.assertEqual(self.run_program(11, 1, '1 nomePoPs "sem fechar\n'), FAILURE)
         self.assertEqual(self.run_program(11, 1, "1 idPoPs\n"), FAILURE)
 

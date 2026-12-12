@@ -205,11 +205,11 @@ O enunciado explicita a condição de simplicidade na [18] e usa a expressão
 | Ponto | Evidência e impacto |
 |---|---|
 | 15 — empates e strings | O PDF define ordem crescente e nulos por último. Ficam sem regra o desempate total, a colação de strings com acentos e a sobra física de registros reutilizados. Esses detalhes podem alterar o binário e o checksum. |
-| 17 — quebras de linha | A descrição manda pular uma linha ao fim de cada elemento da lista. O exemplo agrupa três vizinhos de Frankfurt na mesma linha. Confira também espaços finais, caixa dos textos, nulos e a saída de vértices isolados. |
-| 17 a 20 — arestas fora do caso usual | Velocidade ou unidade nula, ponta sem PoP ativo, laços e pares recíprocos precisam de tratamento consistente. O enunciado não detalha como cada um desses casos afeta o grafo e suas consultas. |
+| 17 — quebras de linha | **Resolvido pelo caso 5 do run.codes:** uma linha por PoP com todos os vizinhos, sem espaço final, sem linha em branco, isolados omitidos. |
+| 17 a 20 — arestas fora do caso usual | Decisão: conexão com velocidade ou unidade nula não vira aresta; ponta sem PoP ativo é ignorada; A->B e B->A são o mesmo enlace e, com velocidades diferentes, fica a maior. Os dados oficiais não têm nenhum desses casos. |
 | 18 — significado de contagem | A p. 9 pede todos os ciclos simples. Uma saída oficial para um quadrado com diagonal distingue esse requisito da contagem de ciclos fundamentais. |
-| 19 — fluxo indefinido | A p. 11 mostra `-1` sem unidade. Os casos de origem igual ao destino, ID ausente e caminho sem capacidade positiva precisam ser conferidos. |
-| 20 — sintaxe e percurso | A p. 12 recebe dois binários ordenados e dois nomes de campo. O exemplo da p. 13 usa `20 topologiaRede.bin 1`. A tabela de comandos segue a definição da p. 12. Confira a exigência de um caminho globalmente simples e o formato da linha que termina em `-1`. |
+| 19 — fluxo indefinido | `-1` sem unidade, confirmado pelo caso 7 do run.codes. O número m de cada consulta só indica a vez e não é conferido. |
+| 20 — sintaxe e percurso | **Resolvido pelo caso 9 do run.codes:** o caminho não precisa ser globalmente simples; a saída é a soma de dois Dijkstra. |
 
 ## Casos para estudar e validar
 
@@ -235,13 +235,21 @@ exatos de cada caso oficial ao comparar resultados.
 
 ## Integração com o repositório e entrega
 
-- O [despacho atual](../Source/main.c) vai até a funcionalidade 14. As 1 e 8
-  geram os dois binários de origem. `auxiliar_1` e `auxiliar_2` concentram
-  os codecs binários de [conectaPoPs](../Headers/auxiliares/auxiliar_1.h) e
-  [PoPs](../Headers/auxiliares/auxiliar_2.h), respectivamente. Os helpers de
-  PoPs usam offsets absolutos, com liberação de nomes alocados
-  por `destroi_dados_pops`. As entradas 15 a 20 pedem argumentos diferentes
-  das operações anteriores e compartilham a construção do grafo em 17 a 20.
+- O [main](../main.c) despacha as funcionalidades 1 a 20. As 1 e 8 geram
+  os dois binários de origem. Os módulos
+  [conexoes](../Headers/conexoes.h) e [pops](../Headers/pops.h) concentram
+  os formatos binários de conectaPoPs e PoPs, cada um com um leitor
+  sequencial dos registros ativos, usado pela 15 e pela junção.
+- Cada funcionalidade de 16 a 20 abre os dois arquivos com `rb` no próprio
+  arquivo e os fecha antes da saída. A [junção](../Headers/juncao.h) é um
+  leitor explícito (`iniciar_juncao`, `proximo_grupo`): a 16 imprime cada
+  grupo e o [grafo](../Headers/grafo.h) usa o mesmo laço para montar os
+  vértices. A aresta guarda `idPoPsConectado` e a velocidade em Gbps, como
+  pede a p. 7, e também a posição do vizinho no vetor, usada pelos
+  algoritmos de 18 a 20.
+- A 15 ordena com `qsort_r` e passa os critérios como contexto do
+  comparador, sem variável global. `qsort_r` é extensão GNU: o
+  `#define _GNU_SOURCE` precisa vir antes de qualquer include do arquivo.
 - A ordenação produz novos RRNs ou offsets. Um índice primário do TP2
   refere-se ao arquivo de dados para o qual foi criado. Os comandos do TP3
   recebem os binários de dados e os campos de junção.
@@ -250,8 +258,7 @@ exatos de cada caso oficial ao comparar resultados.
   tabulação. O código de matrícula indicado é `31DA`.
   O PDF pede nome e NUSP dos integrantes
   no início do código, escrita campo a campo com `stdio.h`, documentação
-  de rotinas, variáveis e blocos, organização e modularização. A p. 17
-  prevê desconto rigoroso pelo uso de IA na implementação.
+  de rotinas, variáveis e blocos, organização e modularização.
 - O vídeo vai ao e-disciplinas, tem até 7 minutos e apresenta as
   funcionalidades e suas implementações. Todos os integrantes participam,
   com tempos de fala semelhantes e webcam. O prazo consta na página da

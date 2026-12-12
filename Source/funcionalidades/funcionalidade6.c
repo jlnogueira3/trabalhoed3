@@ -4,70 +4,66 @@
 // Funcionalidade 6: n inserções no conectaPoPs, reaproveitando o topo da pilha de removidos
 
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 #include "conexoes.h"
+#include "entrada.h"
 #include "fornecidas.h"
 #include "funcionalidades.h"
 
+// Escolhe onde gravar o registro novo: o topo da pilha de removidos, se houver, ou o próximo
+// RRN no fim do arquivo. Atualiza o cabeçalho em memória. Retorna o byte offset, ou -1 em erro
+static long escolher_posicao(FILE *f, registro_cabecalho *cabecalho) {
+    if (cabecalho->topoPilha == -1) {
+        // Pilha vazia: o registro vai para o próximo RRN, no fim do arquivo
+        return posicao_registro(cabecalho->proxRRN++);
+    }
+    // Um topo fora do arquivo indica cabeçalho corrompido
+    if (cabecalho->topoPilha < 0 || cabecalho->topoPilha >= cabecalho->proxRRN)
+        return -1;
+
+    // Há removido: reaproveita o topo da pilha. Do registro removido só se lê o
+    // encadeamentoPilha (pulando o byte 'removido'), que aponta o novo topo
+    long pos = posicao_registro(cabecalho->topoPilha);
+    if (fseek(f, pos + (long)sizeof(char), SEEK_SET) != 0 ||
+        fread(&cabecalho->topoPilha, sizeof(int), 1, f) != 1)
+        return -1;
+    cabecalho->nroRegRem--;
+    return pos;
+}
+
+// Faz n inserções: cada linha da entrada traz idPoPs, idPoPsConectado, velocidade e
+// unidadeMedida. nroPares não muda na inserção (comportamento do run.codes, caso 10)
+// Exibe BinarioNaTela do arquivo em sucesso
 void funcionalidade6(const char *binario, int n) {
     // Leitura e escrita em arquivo existente
     FILE *f = fopen(binario, "rb+");
     registro_cabecalho cabecalho;
-    if (f == NULL || !leitura_cabecalho(f, &cabecalho)) {
+    // O arquivo fica inconsistente enquanto é alterado
+    if (f == NULL || !leitura_cabecalho(f, &cabecalho) ||
+        !marcar_status(f, STATUS_INCONSISTENTE)) {
         falha_processamento_arquivo(f);
         return;
     }
-    // O arquivo fica inconsistente enquanto é alterado
-    marcar_status(f, STATUS_INCONSISTENTE);
 
     // Cada iteração lê e insere um registro
     for (int i = 0; i < n; i++) {
-        // Registro novo: os campos de controle e os nulos precisam de valor inicial
         registro_dados dado;
-        dado.removido = REGISTRO_ATIVO;
-        dado.encadeamentoPilha = -1;
-        dado.velocidade = VALOR_NULO_INTEIRO;
-        dado.unidadeMedida = VALOR_NULO_CHAR;
-
-        char velocidade[50];
-        char unidadeMedida[50];
-        scanf("%d", &dado.idPoPs);
-        scanf("%d", &dado.idPoPsConectado);
-        scanf("%49s", velocidade);
-        ScanQuoteString(unidadeMedida);
-        if (strcmp(velocidade, "NULO") != 0)
-            dado.velocidade = (int)strtol(velocidade, NULL, 10);
-        if (unidadeMedida[0] != '\0')
-            dado.unidadeMedida = unidadeMedida[0];
-
-        long pos;
-        if (cabecalho.topo_pilha != -1) {
-            // Há removido: reaproveita o topo da pilha. Do registro removido só se lê o
-            // encadeamentoPilha (pulando o byte 'removido'), que aponta o novo topo
-            pos = posicao_registro(cabecalho.topo_pilha);
-            fseek(f, pos + sizeof(char), SEEK_SET);
-            if (fread(&cabecalho.topo_pilha, sizeof(int), 1, f) != 1) {
-                falha_processamento_arquivo(f);
-                return;
-            }
-            cabecalho.nroRegRem--;
-        } else {
-            // Pilha vazia: o registro vai para o próximo RRN, no fim do arquivo
-            pos = posicao_registro(cabecalho.proxRRN);
-            cabecalho.proxRRN++;
-        }
-        // nroPares não muda na inserção: é o resultado esperado pelo run.codes (caso 10)
-
+        long pos = -1;
+        if (ler_insercao_conexao(&dado))
+            pos = escolher_posicao(f, &cabecalho);
         // Acesso direto à posição escolhida para gravar o registro
-        fseek(f, pos, SEEK_SET);
-        escrever_dados(&dado, f);
+        if (pos == -1 || fseek(f, pos, SEEK_SET) != 0 || !escrever_dados(&dado, f)) {
+            falha_processamento_arquivo(f);
+            return;
+        }
     }
 
     // Regrava o cabeçalho com os contadores finais e status '1'
     cabecalho.status = STATUS_CONSISTENTE;
-    salvar_cabecalho(f, &cabecalho);
+    if (!salvar_cabecalho(f, &cabecalho)) {
+        falha_processamento_arquivo(f);
+        return;
+    }
     fclose(f);
     BinarioNaTela((char *)binario);
 }

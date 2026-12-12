@@ -4,12 +4,8 @@
   com formatos, casos de validação e pontos que dependem dos testes oficiais.
   As [referências do TP3](docs/REFERENCIAS_TRABALHO3.md) indicam o que
   aproveitar de cada anexo.
-- [Trabalho 2](docs/TRABALHO2.md) — funcionalidades 8, 9 e 11 a 14,
-  contrato binário de PoPs e do índice primário, e testes. A funcionalidade
-  10 ainda está pendente.
-
-O restante deste README descreve o trabalho 1, que gera o arquivo
-`conectaPoPs.bin` usado pelo TP3.
+- [Trabalho 2](docs/TRABALHO2.md) — funcionalidades 8 a 14, contrato
+  binário de PoPs e do índice primário, e testes.
 Projeto desenvolvido em **C** para manipulação de registros em arquivos binários.
 Ele cobre dois trabalhos da disciplina:
 
@@ -77,7 +73,8 @@ Campos nulos são exibidos como `NULO`.
 │   ├── pops.h                   arquivo de PoPs (trabalho 2)
 │   ├── indice.h                 índice primário de PoPs (trabalho 2)
 │   ├── lista_removidos.h        remoção e inserção com Worst Fit (trabalho 2)
-│   ├── entrada.h                leitura da entrada padrão
+│   ├── entrada.h                leitura da entrada padrão e das linhas do CSV
+│   ├── memoria.h                crescimento de vetores e cópia de textos
 │   ├── juncao.h                 leitura conjunta dos arquivos ordenados (trabalho 3)
 │   ├── grafo.h                  grafo da rede (trabalho 3)
 │   └── fornecidas.h             funções fornecidas pela disciplina
@@ -86,7 +83,7 @@ Campos nulos são exibidos como `NULO`.
 │   │   └── funcionalidade1.c ... funcionalidade20.c
 │   ├── auxiliares/
 │   │   ├── arquivo.c, conexoes.c, pops.c, indice.c, lista_removidos.c
-│   │   ├── entrada.c, juncao.c, grafo.c
+│   │   ├── entrada.c, juncao.c, grafo.c, memoria.c
 │   │   └── fornecidas.c         funções fornecidas (não alteradas)
 │   ├── conectaPoPs.csv
 │   └── PoPs.csv
@@ -103,15 +100,18 @@ Campos nulos são exibidos como `NULO`.
   algoritmo usado por uma única funcionalidade fica no arquivo dela (ordenação na 15, ciclos
   na 18, fluxo máximo na 19, Dijkstra na 20).
 - **`auxiliares/`**: o que duas ou mais funcionalidades usam, agrupado por tipo de arquivo.
-  - **`arquivo`**: leitura e gravação do byte de status e mensagem de falha.
+  - **`arquivo`**: leitura e gravação do byte de status, mensagens e tipos comuns.
   - **`conexoes`**: cabeçalho, registro, impressão e critérios do conectaPoPs.
   - **`pops`**: cabeçalho, leitura sequencial e direta, escrita, impressão e critérios de PoPs.
   - **`indice`**: índice em memória (busca binária, inserção e remoção ordenadas), leitura e
     gravação do arquivo de índice e busca de registros por critérios.
-  - **`lista_removidos`**: remoção lógica e inserção com Worst Fit.
+  - **`lista_removidos`**: remoção lógica e inserção com Worst Fit, com a lista em ordem
+    decrescente de tamanho.
   - **`entrada`**: leitura de argumentos, quantidades, critérios e registros novos.
-  - **`juncao`**: percorre os dois arquivos ordenados ao mesmo tempo (16 a 20).
+  - **`juncao`**: leitor que percorre os dois arquivos ordenados ao mesmo tempo e entrega
+    cada PoP com as suas conexões (16 a 20). Os arquivos são abertos pela funcionalidade.
   - **`grafo`**: monta a lista de adjacência a partir da junção (17 a 20).
+  - **`memoria`**: crescimento de vetores e cópia de textos, usados por vários módulos.
 
 ---
 
@@ -214,7 +214,7 @@ A entrada tem `n` remoções. Cada uma segue o formato da busca:
 ```
 
 Os registros encontrados são marcados como removidos, encadeados na pilha
-(`topo_pilha` e `encadeamentoPilha`), e o restante do registro é preenchido com `$`.
+(`topoPilha` e `encadeamentoPilha`), e o restante do registro é preenchido com `$`.
 `nroRegRem` é atualizado.
 
 #### 6. Inserir registros
@@ -227,7 +227,7 @@ A entrada tem `n` inserções, cada uma com `idPoPs idPoPsConectado velocidade u
 ```
 
 Se a pilha de removidos não estiver vazia, o programa reutiliza primeiro o RRN de
-`topo_pilha`. Caso contrário, insere no final do arquivo.
+`topoPilha`. Caso contrário, insere no final do arquivo.
 
 #### 7. Atualizar registros
 
@@ -316,8 +316,8 @@ Textos com espaços vão entre aspas:
 998 "CID X" "PAIS Y" ""
 ```
 
-A inserção usa o maior espaço removido que comporte o registro (Worst Fit). Se nenhum
-servir, grava no final. Uma sigla vazia é gravada como `NULO`.
+A inserção usa o maior espaço removido, que é o primeiro da lista ordenada por tamanho
+(Worst Fit), se ele comportar o registro. Se não comportar, grava no final. Uma sigla vazia é gravada como `NULO`.
 
 #### 14. Atualizar PoPs
 
@@ -347,14 +347,14 @@ Se o registro couber no espaço que já ocupa, ele é atualizado no lugar. Se cr
 
 ```text
 status        1 byte
-topo_pilha    4 bytes
+topoPilha    4 bytes
 proxRRN       4 bytes
 nroRegRem     4 bytes
 nroPares      4 bytes
 ```
 
 `status` vale `'1'` quando o arquivo está consistente e `'0'` durante uma alteração.
-`topo_pilha` guarda o RRN do primeiro registro removido, ou `-1` se a pilha estiver vazia.
+`topoPilha` guarda o RRN do primeiro registro removido, ou `-1` se a pilha estiver vazia.
 
 **Registro de dados (18 bytes)**
 

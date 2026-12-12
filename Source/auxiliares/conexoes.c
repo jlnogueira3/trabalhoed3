@@ -3,18 +3,18 @@
 
 #include "conexoes.h"
 
+#include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "arquivo.h"
-#include "fornecidas.h"
+#include "entrada.h"
 
 // Valores da especificação para um arquivo novo. Só é usada quando o arquivo é criado
 // (funcionalidades 1 e 15)
 void inicializar_cabecalho(registro_cabecalho *cabecalho) {
     cabecalho->status = STATUS_INCONSISTENTE; // arquivo em construção
-    cabecalho->topo_pilha = -1;
+    cabecalho->topoPilha = -1;
     cabecalho->proxRRN = 0;
     cabecalho->nroRegRem = 0;
     cabecalho->nroPares = 0;
@@ -28,26 +28,24 @@ int leitura_cabecalho(FILE *f, registro_cabecalho *cabecalho) {
     cabecalho->status = STATUS_CONSISTENTE;
 
     // Arquivo consistente: lê o restante do cabeçalho, na ordem do disco
-    return fread(&cabecalho->topo_pilha, sizeof(int), 1, f) == 1 &&
+    return fread(&cabecalho->topoPilha, sizeof(int), 1, f) == 1 &&
            fread(&cabecalho->proxRRN, sizeof(int), 1, f) == 1 &&
            fread(&cabecalho->nroRegRem, sizeof(int), 1, f) == 1 &&
            fread(&cabecalho->nroPares, sizeof(int), 1, f) == 1;
 }
 
 // Grava os campos do cabeçalho na posição corrente, na ordem do disco
-void escrever_cabecalho(const registro_cabecalho *cabecalho, FILE *f) {
-    fwrite(&cabecalho->status, sizeof(char), 1, f);
-    fwrite(&cabecalho->topo_pilha, sizeof(int), 1, f);
-    fwrite(&cabecalho->proxRRN, sizeof(int), 1, f);
-    fwrite(&cabecalho->nroRegRem, sizeof(int), 1, f);
-    fwrite(&cabecalho->nroPares, sizeof(int), 1, f);
+int escrever_cabecalho(const registro_cabecalho *cabecalho, FILE *f) {
+    return fwrite(&cabecalho->status, sizeof(char), 1, f) == 1 &&
+           fwrite(&cabecalho->topoPilha, sizeof(int), 1, f) == 1 &&
+           fwrite(&cabecalho->proxRRN, sizeof(int), 1, f) == 1 &&
+           fwrite(&cabecalho->nroRegRem, sizeof(int), 1, f) == 1 &&
+           fwrite(&cabecalho->nroPares, sizeof(int), 1, f) == 1;
 }
 
 // O cabeçalho fica no byte 0: volta ao início, regrava e força a gravação no disco
-void salvar_cabecalho(FILE *f, const registro_cabecalho *cabecalho) {
-    fseek(f, 0, SEEK_SET);
-    escrever_cabecalho(cabecalho, f);
-    fflush(f);
+int salvar_cabecalho(FILE *f, const registro_cabecalho *cabecalho) {
+    return fseek(f, 0, SEEK_SET) == 0 && escrever_cabecalho(cabecalho, f) && fflush(f) == 0;
 }
 
 // Os registros têm tamanho fixo e começam logo após o cabeçalho
@@ -79,82 +77,133 @@ int leitura_dados(registro_dados *dados, FILE *f) {
 }
 
 // Grava os campos do registro na posição corrente, na ordem do disco
-void escrever_dados(const registro_dados *dados, FILE *f) {
-    fwrite(&dados->removido, sizeof(char), 1, f);
-    fwrite(&dados->encadeamentoPilha, sizeof(int), 1, f);
-    fwrite(&dados->idPoPs, sizeof(int), 1, f);
-    fwrite(&dados->idPoPsConectado, sizeof(int), 1, f);
-    fwrite(&dados->velocidade, sizeof(int), 1, f);
-    fwrite(&dados->unidadeMedida, sizeof(char), 1, f);
+int escrever_dados(const registro_dados *dados, FILE *f) {
+    return fwrite(&dados->removido, sizeof(char), 1, f) == 1 &&
+           fwrite(&dados->encadeamentoPilha, sizeof(int), 1, f) == 1 &&
+           fwrite(&dados->idPoPs, sizeof(int), 1, f) == 1 &&
+           fwrite(&dados->idPoPsConectado, sizeof(int), 1, f) == 1 &&
+           fwrite(&dados->velocidade, sizeof(int), 1, f) == 1 &&
+           fwrite(&dados->unidadeMedida, sizeof(char), 1, f) == 1;
 }
 
-// Imprime um inteiro ou NULO, seguido de espaço
-static void print_inteiro(int valor) {
+// O leitor conta os RRNs a partir do proxRRN do cabeçalho
+void iniciar_leitor_conexoes(leitor_conexoes *leitor, FILE *f,
+                             const registro_cabecalho *cabecalho) {
+    leitor->arquivo = f;
+    leitor->restantes = cabecalho->proxRRN;
+}
+
+// Leitura sequencial: cada leitura deixa o cursor no registro seguinte, sem fseek entre eles
+int proxima_conexao(leitor_conexoes *leitor, registro_dados *dado) {
+    // Avança RRN a RRN até achar um registro ativo; os removidos são pulados por leitura_dados
+    while (leitor->restantes > 0) {
+        int leitura = leitura_dados(dado, leitor->arquivo);
+        leitor->restantes--;
+        if (leitura == LEITURA_ERRO)
+            return LEITOR_ERRO;
+        // Um byte 'removido' diferente de '0' e '1' indica arquivo corrompido
+        if (leitura == LEITURA_OK)
+            return dado->removido == REGISTRO_ATIVO ? LEITOR_DADO : LEITOR_ERRO;
+    }
+    return LEITOR_FIM;
+}
+
+// Os inteiros nulos são guardados como -1
+void imprimir_inteiro(int valor) {
     if (valor == VALOR_NULO_INTEIRO)
-        printf("NULO ");
+        printf("NULO");
     else
-        printf("%d ", valor);
+        printf("%d", valor);
 }
 
 // Imprime os quatro campos de dados em uma linha
 void print_dados(const registro_dados *dados) {
-    print_inteiro(dados->idPoPs);
-    print_inteiro(dados->idPoPsConectado);
-    print_inteiro(dados->velocidade);
+    imprimir_inteiro(dados->idPoPs);
+    putchar(' ');
+    imprimir_inteiro(dados->idPoPsConectado);
+    putchar(' ');
+    imprimir_inteiro(dados->velocidade);
     if (dados->unidadeMedida == VALOR_NULO_CHAR)
-        printf("NULO\n");
+        printf(" NULO\n");
     else
-        printf("\"%c\"\n", dados->unidadeMedida);
+        printf(" \"%c\"\n", dados->unidadeMedida);
 }
 
-// Lê os pares campo/valor. Só unidadeMedida vem entre aspas; os demais campos são inteiros
-chave_valor *ler_pares(int quantidade) {
-    if (quantidade <= 0)
-        return NULL;
-    chave_valor *pares = calloc(quantidade, sizeof(chave_valor));
-    if (pares == NULL)
-        return NULL;
+// Formato da junção (funcionalidade 16): unidadeMedida sem aspas
+void imprimir_conexao(const registro_dados *dados) {
+    imprimir_inteiro(dados->idPoPsConectado);
+    putchar(' ');
+    imprimir_inteiro(dados->velocidade);
+    if (dados->unidadeMedida == VALOR_NULO_CHAR)
+        printf(" NULO");
+    else
+        printf(" %c", dados->unidadeMedida);
+}
 
-    // Cada iteração lê um campo e o valor correspondente
-    for (int j = 0; j < quantidade; j++) {
-        scanf("%49s", pares[j].chave);
-        if (strcmp(pares[j].chave, "unidadeMedida") == 0) {
-            ScanQuoteString(pares[j].valor);
-        } else {
-            scanf("%49s", pares[j].valor);
-            if (strcmp(pares[j].valor, "NULO") == 0)
-                pares[j].valor[0] = '\0';
-        }
+// Converte o valor de um campo inteiro: string vazia (NULO) vira -1
+// Retorna 0 se o valor não for um inteiro válido
+static int valor_inteiro(const char *valor, int *numero) {
+    if (valor[0] == '\0') {
+        *numero = VALOR_NULO_INTEIRO;
+        return 1;
     }
-    return pares;
+    int32_t convertido;
+    if (!converter_inteiro(valor, &convertido))
+        return 0;
+    *numero = (int)convertido;
+    return 1;
 }
 
-// Converte o valor de um critério inteiro. String vazia representa NULO
-static long valor_inteiro(const char *valor) {
-    if (valor[0] == '\0')
-        return VALOR_NULO_INTEIRO;
-    return strtol(valor, NULL, 10);
+// Converte o valor de unidadeMedida: string vazia (NULO) vira '$'
+// Retorna 0 se o valor tiver mais de um caractere
+static int valor_unidade(const char *valor, char *unidade) {
+    if (valor[0] == '\0') {
+        *unidade = VALOR_NULO_CHAR;
+        return 1;
+    }
+    if (valor[1] != '\0')
+        return 0;
+    *unidade = valor[0];
+    return 1;
 }
 
-// Compara cada critério com o campo correspondente. Campo desconhecido nunca atende
-int atende_criterios(const registro_dados *dado, const chave_valor *criterios, int quantidade) {
+// Compara cada critério com o campo correspondente
+int atende_criterios(const registro_dados *dado, const campo_valor *criterios, int quantidade) {
     // Basta um critério falhar para o registro não atender
     for (int j = 0; j < quantidade; j++) {
         const char *chave = criterios[j].chave;
         const char *valor = criterios[j].valor;
+        int numero;
+        char unidade;
         int atende;
         if (strcmp(chave, "idPoPs") == 0)
-            atende = dado->idPoPs == strtol(valor, NULL, 10);
+            atende = valor_inteiro(valor, &numero) && dado->idPoPs == numero;
         else if (strcmp(chave, "idPoPsConectado") == 0)
-            atende = dado->idPoPsConectado == valor_inteiro(valor);
+            atende = valor_inteiro(valor, &numero) && dado->idPoPsConectado == numero;
         else if (strcmp(chave, "velocidade") == 0)
-            atende = dado->velocidade == valor_inteiro(valor);
+            atende = valor_inteiro(valor, &numero) && dado->velocidade == numero;
         else if (strcmp(chave, "unidadeMedida") == 0)
-            atende = dado->unidadeMedida == (valor[0] == '\0' ? VALOR_NULO_CHAR : valor[0]);
+            atende = valor_unidade(valor, &unidade) && dado->unidadeMedida == unidade;
         else
             atende = 0;
         if (!atende)
             return 0;
     }
     return 1;
+}
+
+// Aplica os valores na ordem da entrada: se um campo se repetir, vale o último
+void aplicar_atualizacoes(registro_dados *dado, const campo_valor *atualizacoes, int quantidade) {
+    for (int j = 0; j < quantidade; j++) {
+        const char *chave = atualizacoes[j].chave;
+        const char *valor = atualizacoes[j].valor;
+        if (strcmp(chave, "idPoPs") == 0)
+            valor_inteiro(valor, &dado->idPoPs);
+        else if (strcmp(chave, "idPoPsConectado") == 0)
+            valor_inteiro(valor, &dado->idPoPsConectado);
+        else if (strcmp(chave, "velocidade") == 0)
+            valor_inteiro(valor, &dado->velocidade);
+        else if (strcmp(chave, "unidadeMedida") == 0)
+            valor_unidade(valor, &dado->unidadeMedida);
+    }
 }

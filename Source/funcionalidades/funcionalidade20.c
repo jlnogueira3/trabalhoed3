@@ -1,7 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 20: menor caminho entre dois PoPs passando obrigatoriamente por um terceiro.
+// Funcionalidade 20: menor caminho entre dois PoPs passando obrigatoriamente por um terceiro
 // O comprimento é a soma das velocidades dos enlaces; usa Dijkstra duas vezes
 // (origem -> parada e parada -> destino)
 
@@ -13,11 +13,6 @@
 #include "entrada.h"
 #include "funcionalidades.h"
 #include "grafo.h"
-
-// Resultado de uma consulta
-#define CONSULTA_ERRO 0
-#define CONSULTA_AUSENTE 1   // não há caminho (ou algum PoP não existe)
-#define CONSULTA_OK 2
 
 // Distância em Gbps com a parte inteira separada da fração. A fração é sempre múltipla de 1/1024;
 // guardá-la à parte evita perder 1 Mbps quando a parte inteira fica muito grande para um double
@@ -50,7 +45,8 @@ typedef struct {
     int definitivo;  // a menor distância já foi fixada
 } marca_distancia;
 
-// Dijkstra da origem até o destino. Os pesos são não negativos
+// Dijkstra da origem até o destino, com pesos não negativos. Guarda em *distancia o menor
+// comprimento. Retorna CONSULTA_OK, CONSULTA_AUSENTE (destino inalcançável) ou CONSULTA_ERRO
 static int dijkstra(const grafo *rede, size_t origem, size_t destino, distancia_gbps *distancia) {
     size_t quantidade = rede->quantidade;
     marca_distancia *marcas = calloc(quantidade, sizeof(*marcas));
@@ -66,7 +62,8 @@ static int dijkstra(const grafo *rede, size_t origem, size_t destino, distancia_
         for (size_t i = 0; i < quantidade; i++) {
             if (!marcas[i].alcancado || marcas[i].definitivo)
                 continue;
-            if (atual == quantidade || distancia_menor(marcas[i].distancia, marcas[atual].distancia))
+            if (atual == quantidade ||
+                distancia_menor(marcas[i].distancia, marcas[atual].distancia))
                 atual = i;
         }
         if (atual == quantidade)
@@ -96,7 +93,9 @@ static int dijkstra(const grafo *rede, size_t origem, size_t destino, distancia_
     return resultado;
 }
 
-// Soma origem -> parada e parada -> destino
+// Soma em *total os menores caminhos origem -> parada e parada -> destino. O caminho completo
+// pode repetir PoPs (caso 9 do run.codes). Retorna o primeiro resultado diferente de CONSULTA_OK
+// ou CONSULTA_OK
 static int caminho_com_parada(const grafo *rede, size_t origem, size_t destino, size_t parada,
                               distancia_gbps *total) {
     distancia_gbps primeira, segunda;
@@ -110,19 +109,27 @@ static int caminho_com_parada(const grafo *rede, size_t origem, size_t destino, 
     return CONSULTA_OK;
 }
 
+// Monta o grafo e responde 'quantidade_consultas' linhas "número origem destino parada" com o
+// comprimento do menor caminho que passa pela parada, em Mbps, ou -1 se não houver
+// Em erro, exibe "Falha na execução da funcionalidade."
 void funcionalidade20(const entrada_rede *entrada, int quantidade_consultas) {
     // O grafo é montado uma vez e usado em todas as consultas
-    grafo *rede = carregar_grafo(entrada);
+    // Somente leitura: os dois arquivos são abertos aqui, lidos por inteiro para montar o grafo e
+    // fechados antes das consultas
+    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
+    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
+    grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
+    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
     int ok = rede != NULL;
 
     // Cada iteração lê uma linha "número origem destino parada" e exibe o comprimento do caminho
     for (int i = 0; ok && i < quantidade_consultas; i++) {
-        int32_t numero, id_origem, id_destino, id_parada;
-        if (!ler_inteiro(&numero) || numero != i + 1 || !ler_inteiro(&id_origem) ||
-            !ler_inteiro(&id_destino) || !ler_inteiro(&id_parada)) {
+        int32_t ids[3];
+        if (!ler_consulta(ids, 3)) {
             ok = 0;
             break;
         }
+        int32_t id_origem = ids[0], id_destino = ids[1], id_parada = ids[2];
         size_t origem, destino, parada;
         distancia_gbps caminho;
         int resultado = CONSULTA_AUSENTE;

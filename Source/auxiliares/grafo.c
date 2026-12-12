@@ -6,12 +6,13 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
+#include "arquivo.h"
 #include "juncao.h"
+#include "memoria.h"
 #include "pops.h"
 
-// Enlace lido do conectaPoPs, guardado pelas duas pontas em ordem (menor id, maior id).
+// Enlace lido do conectaPoPs, guardado pelas duas pontas em ordem (menor id, maior id)
 // O registro A->B e o registro B->A descrevem o mesmo enlace
 typedef struct enlace {
     int32_t menor_id;
@@ -22,63 +23,41 @@ typedef struct enlace {
 // Estado usado só durante a montagem do grafo
 typedef struct construcao_grafo {
     grafo *rede;
-    size_t capacidade_vertices;
-    enlace *enlaces;
+    size_t capacidade_vertices;   // vértices que cabem em rede->vertices
+    enlace *enlaces;              // todos os enlaces válidos lidos do conectaPoPs
     size_t quantidade_enlaces;
     size_t capacidade_enlaces;
 } construcao_grafo;
 
-// Garante espaço para 'necessario' elementos, dobrando a capacidade. Retorna NULL se faltar
-// memória; nesse caso o vetor antigo continua válido
-static void *reservar_vetor(void *vetor, size_t *capacidade, size_t necessario, size_t tamanho) {
-    if (necessario <= *capacidade)
-        return vetor;
-    size_t nova = *capacidade == 0 ? 16 : *capacidade * 2;
-    if (nova < necessario)
-        nova = necessario;
-    void *novo = realloc(vetor, nova * tamanho);
-    if (novo != NULL)
-        *capacidade = nova;
-    return novo;
-}
-
-// Copia uma string para memória própria do grafo
-static char *copiar_nome(const char *nome) {
-    char *copia = malloc(strlen(nome) + 1);
-    if (copia != NULL)
-        strcpy(copia, nome);
-    return copia;
-}
-
-// Chamada pela junção para cada PoP: guarda o vértice e os enlaces das suas conexões
-static int guardar_grupo(const dados_pops *pop, const registro_dados *conexoes, size_t quantidade,
-                         void *contexto) {
-    construcao_grafo *construcao = contexto;
+// Guarda o PoP como vértice (o vértice passa a ser dono dos nomes) e as suas conexões como
+// enlaces. Retorna 0 em erro; nesse caso os nomes do PoP já foram liberados
+static int guardar_grupo(construcao_grafo *construcao, dados_pops *pop,
+                         const registro_dados *conexoes, size_t quantidade) {
     grafo *rede = construcao->rede;
     // A junção entrega os PoPs em ordem crescente de id; um id repetido é erro
-    if (rede->quantidade > 0 && pop->idPoPs <= rede->vertices[rede->quantidade - 1].pop.idPoPs)
+    vertice_grafo *vertices = NULL;
+    if (rede->quantidade == 0 || pop->idPoPs > rede->vertices[rede->quantidade - 1].pop.idPoPs)
+        vertices = reservar_vetor(rede->vertices, &construcao->capacidade_vertices,
+                                  rede->quantidade + 1, sizeof(*vertices));
+    if (vertices == NULL) {
+        destroi_dados_pops(pop);
         return 0;
-
-    vertice_grafo *vertices = reservar_vetor(rede->vertices, &construcao->capacidade_vertices,
-                                             rede->quantidade + 1, sizeof(*vertices));
-    if (vertices == NULL)
-        return 0;
+    }
     rede->vertices = vertices;
     vertice_grafo *vertice = &vertices[rede->quantidade++];
-    vertice->primeira = NULL;
     vertice->pop = *pop;
-    vertice->pop.nomePoPs = copiar_nome(pop->nomePoPs);
-    vertice->pop.nomePais = copiar_nome(pop->nomePais);
-    if (vertice->pop.nomePoPs == NULL || vertice->pop.nomePais == NULL)
-        return 0;
+    vertice->primeira = NULL;
+    if (quantidade == 0)
+        return 1;
 
     enlace *enlaces = reservar_vetor(construcao->enlaces, &construcao->capacidade_enlaces,
                                      construcao->quantidade_enlaces + quantidade, sizeof(*enlaces));
     if (enlaces == NULL)
-        return quantidade == 0;
+        return 0;
     construcao->enlaces = enlaces;
 
-    // Cada conexão com velocidade e unidade válidas vira um enlace, com o peso em Gbps
+    // Cada conexão com velocidade e unidade válidas vira um enlace, com o peso em Gbps. Uma
+    // conexão sem velocidade ou sem unidade não tem peso e não entra no grafo
     for (size_t i = 0; i < quantidade; i++) {
         const registro_dados *conexao = &conexoes[i];
         if (conexao->velocidade < 0 ||
@@ -95,12 +74,19 @@ static int guardar_grupo(const dados_pops *pop, const registro_dados *conexoes, 
     return 1;
 }
 
-// Ordena os enlaces pelo menor id e depois pelo maior id
+// Retorna 1 se os dois enlaces ligam o mesmo par de PoPs
+static int mesmo_par(const enlace *primeiro, const enlace *segundo) {
+    return primeiro->menor_id == segundo->menor_id && primeiro->maior_id == segundo->maior_id;
+}
+
+// Ordena os enlaces pelo menor id, depois pelo maior id e, no mesmo par, pelo peso
 static int comparar_enlaces(const void *a, const void *b) {
     const enlace *primeiro = a, *segundo = b;
     if (primeiro->menor_id != segundo->menor_id)
         return primeiro->menor_id < segundo->menor_id ? -1 : 1;
-    return (primeiro->maior_id > segundo->maior_id) - (primeiro->maior_id < segundo->maior_id);
+    if (primeiro->maior_id != segundo->maior_id)
+        return primeiro->maior_id < segundo->maior_id ? -1 : 1;
+    return (primeiro->peso_gbps > segundo->peso_gbps) - (primeiro->peso_gbps < segundo->peso_gbps);
 }
 
 // Busca binária no vetor de vértices, que está em ordem crescente de idPoPs
@@ -125,13 +111,15 @@ int localizar_vertice(const grafo *rede, int32_t id, size_t *posicao) {
 // Coloca o nó no início da lista de adjacência do vértice de origem
 static void ligar_vizinho(grafo *rede, size_t origem, size_t destino, double peso_gbps,
                           adjacencia_grafo *no) {
-    no->destino = destino;
+    no->idPoPsConectado = rede->vertices[destino].pop.idPoPs;
     no->peso_gbps = peso_gbps;
+    no->destino = destino;
     no->proxima = rede->vertices[origem].primeira;
     rede->vertices[origem].primeira = no;
 }
 
 // Monta as listas de adjacência depois que todos os vértices foram lidos
+// Retorna 0 se faltar memória
 static int montar_adjacencias(construcao_grafo *construcao) {
     grafo *rede = construcao->rede;
     size_t quantidade = construcao->quantidade_enlaces;
@@ -149,17 +137,15 @@ static int montar_adjacencias(construcao_grafo *construcao) {
     for (size_t i = quantidade; i > 0; i--) {
         const enlace *atual = &construcao->enlaces[i - 1];
         size_t origem, destino;
+        // A->B e B->A (ou um par repetido) ficam vizinhos após a ordenação e são o mesmo enlace
+        // não direcionado: só o primeiro visitado entra no grafo. Como o peso é o último
+        // critério da ordenação, com pesos diferentes fica o maior
+        if (i < quantidade && mesmo_par(atual, &construcao->enlaces[i]))
+            continue;
         // Enlace para um PoP que não está no arquivo de PoPs é ignorado
         if (!localizar_vertice(rede, atual->menor_id, &origem) ||
             !localizar_vertice(rede, atual->maior_id, &destino))
             continue;
-
-        // A->B e B->A ficam vizinhos após a ordenação: são o mesmo enlace, com o mesmo peso
-        if (i < quantidade && comparar_enlaces(atual, &construcao->enlaces[i]) == 0) {
-            if (atual->peso_gbps != construcao->enlaces[i].peso_gbps)
-                return 0;
-            continue;
-        }
         ligar_vizinho(rede, origem, destino, atual->peso_gbps, &rede->nos[usados++]);
         if (origem != destino)
             ligar_vizinho(rede, destino, origem, atual->peso_gbps, &rede->nos[usados++]);
@@ -167,14 +153,28 @@ static int montar_adjacencias(construcao_grafo *construcao) {
     return 1;
 }
 
-grafo *carregar_grafo(const entrada_rede *entrada) {
+// Lê a junção inteira, inclusive os PoPs sem conexão, para que todos os vértices existam
+grafo *carregar_grafo(const entrada_rede *entrada, FILE *arquivo_pops, FILE *arquivo_conexoes) {
     grafo *rede = calloc(1, sizeof(*rede));
     if (rede == NULL)
         return NULL;
     construcao_grafo construcao = {.rede = rede};
-    // A junção inclui os PoPs isolados, para que todos os vértices existam
-    int ok = percorrer_juncao(entrada, 1, guardar_grupo, &construcao) &&
-             montar_adjacencias(&construcao);
+    juncao estado;
+    int ok = iniciar_juncao(&estado, entrada, arquivo_pops, arquivo_conexoes);
+
+    // Cada grupo da junção vira um vértice e os enlaces das suas conexões
+    int leitura = LEITOR_FIM;
+    while (ok) {
+        dados_pops pop;
+        const registro_dados *conexoes;
+        size_t quantidade;
+        leitura = proximo_grupo(&estado, &pop, &conexoes, &quantidade);
+        if (leitura != LEITOR_DADO)
+            break;
+        ok = guardar_grupo(&construcao, &pop, conexoes, quantidade);
+    }
+    ok = ok && leitura == LEITOR_FIM && montar_adjacencias(&construcao);
+    liberar_juncao(&estado);
     free(construcao.enlaces);
     if (!ok) {
         destruir_grafo(rede);
@@ -183,10 +183,11 @@ grafo *carregar_grafo(const entrada_rede *entrada) {
     return rede;
 }
 
+// Libera tudo o que carregar_grafo alocou
 void destruir_grafo(grafo *rede) {
     if (rede == NULL)
         return;
-    // Cada vértice tem suas próprias cópias dos nomes
+    // Cada vértice tem as suas próprias cópias dos nomes
     for (size_t i = 0; i < rede->quantidade; i++)
         destroi_dados_pops(&rede->vertices[i].pop);
     free(rede->nos);
@@ -194,6 +195,7 @@ void destruir_grafo(grafo *rede) {
     free(rede);
 }
 
+// O produto é exato porque o peso em Gbps veio de um valor inteiro em Mbps dividido por 1024
 uint64_t peso_em_mbps(double peso_gbps) {
     return (uint64_t)(peso_gbps * MBPS_POR_GBPS);
 }

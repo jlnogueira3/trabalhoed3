@@ -4,96 +4,65 @@
 // Funcionalidade 7: n atualizações no conectaPoPs, cada uma com critérios e novos valores
 
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 #include "conexoes.h"
+#include "entrada.h"
 #include "fornecidas.h"
 #include "funcionalidades.h"
 
-// Converte o novo valor de um campo inteiro. String vazia representa NULO
-static int converter_campo_inteiro(const char *valor) {
-    if (valor[0] == '\0')
-        return VALOR_NULO_INTEIRO;
-    return (int)strtol(valor, NULL, 10);
-}
-
-// Aplica os novos valores ao registro em memória
-static void aplicar_atualizacoes(registro_dados *dado, const chave_valor *atualizacoes,
-                                 int quantidade) {
-    for (int j = 0; j < quantidade; j++) {
-        const char *chave = atualizacoes[j].chave;
-        const char *valor = atualizacoes[j].valor;
-        if (strcmp(chave, "idPoPs") == 0)
-            dado->idPoPs = converter_campo_inteiro(valor);
-        else if (strcmp(chave, "idPoPsConectado") == 0)
-            dado->idPoPsConectado = converter_campo_inteiro(valor);
-        else if (strcmp(chave, "velocidade") == 0)
-            dado->velocidade = converter_campo_inteiro(valor);
-        else if (strcmp(chave, "unidadeMedida") == 0)
-            dado->unidadeMedida = valor[0] == '\0' ? VALOR_NULO_CHAR : valor[0];
-    }
-}
-
+// Faz n atualizações: cada uma lê os critérios e depois os novos valores (pares campo/valor) e
+// regrava no próprio lugar os registros ativos que atendem aos critérios
+// Exibe BinarioNaTela do arquivo em sucesso
 void funcionalidade7(const char *binario, int n) {
     // Leitura e escrita em arquivo existente
     FILE *f = fopen(binario, "rb+");
     registro_cabecalho cabecalho;
-    if (f == NULL || !leitura_cabecalho(f, &cabecalho)) {
+    // O arquivo fica inconsistente enquanto é alterado
+    if (f == NULL || !leitura_cabecalho(f, &cabecalho) ||
+        !marcar_status(f, STATUS_INCONSISTENTE)) {
         falha_processamento_arquivo(f);
         return;
     }
-    // O arquivo fica inconsistente enquanto é alterado
-    marcar_status(f, STATUS_INCONSISTENTE);
 
     // Cada iteração é uma atualização, com seus critérios e seus novos valores
     for (int i = 0; i < n; i++) {
-        int quantidade_criterios, quantidade_atualizacoes;
-        scanf("%d", &quantidade_criterios);
-        chave_valor *criterios = ler_pares(quantidade_criterios);
-        if (criterios == NULL) {
-            falha_processamento_arquivo(f);
-            return;
-        }
-        scanf("%d", &quantidade_atualizacoes);
-        chave_valor *atualizacoes = ler_pares(quantidade_atualizacoes);
-        if (atualizacoes == NULL) {
-            free(criterios);
-            falha_processamento_arquivo(f);
-            return;
-        }
-
-        // Cada atualização percorre o arquivo desde o RRN 0
-        fseek(f, TAM_CABECALHO, SEEK_SET);
+        campo_valor *criterios = NULL, *atualizacoes = NULL;
+        int quantidade_criterios = 0, quantidade_atualizacoes = 0;
+        // Cada atualização percorre o arquivo desde o RRN 0. marcar_status deixou o cursor no
+        // byte 1 e a atualização anterior o deixou no fim, então o fseek é necessário em todas
+        int ok = ler_campos(&criterios, &quantidade_criterios) &&
+                 ler_campos(&atualizacoes, &quantidade_atualizacoes) &&
+                 fseek(f, TAM_CABECALHO, SEEK_SET) == 0;
 
         // Leitura sequencial: cada leitura ou regravação deixa o cursor no registro seguinte
-        for (int rrn = 0; rrn < cabecalho.proxRRN; rrn++) {
+        for (int rrn = 0; ok && rrn < cabecalho.proxRRN; rrn++) {
             registro_dados dado;
             int resultado = leitura_dados(&dado, f);
             if (resultado == LEITURA_ERRO) {
-                free(criterios);
-                free(atualizacoes);
-                falha_processamento_arquivo(f);
-                return;
+                ok = 0;
+            } else if (resultado == LEITURA_OK &&
+                       atende_criterios(&dado, criterios, quantidade_criterios)) {
+                aplicar_atualizacoes(&dado, atualizacoes, quantidade_atualizacoes);
+                // Volta ao início do registro que acabou de ser lido e o regrava inteiro. Pelo
+                // padrão C, uma leitura depois de uma escrita exige fflush (ou fseek)
+                ok = fseek(f, -TAM_REGISTRO, SEEK_CUR) == 0 && escrever_dados(&dado, f) &&
+                     fflush(f) == 0;
             }
-            if (resultado == LEITURA_REMOVIDO ||
-                !atende_criterios(&dado, criterios, quantidade_criterios))
-                continue;
-
-            aplicar_atualizacoes(&dado, atualizacoes, quantidade_atualizacoes);
-            // Volta ao início do registro que acabou de ser lido e o regrava inteiro
-            fseek(f, -TAM_REGISTRO, SEEK_CUR);
-            escrever_dados(&dado, f);
-            // Pelo padrão C, uma leitura depois de uma escrita exige fflush (ou fseek)
-            fflush(f);
         }
-        free(criterios);
-        free(atualizacoes);
+        destroi_campos(criterios, quantidade_criterios);
+        destroi_campos(atualizacoes, quantidade_atualizacoes);
+        if (!ok) {
+            falha_processamento_arquivo(f);
+            return;
+        }
     }
 
     // Regrava o cabeçalho com status '1'
     cabecalho.status = STATUS_CONSISTENTE;
-    salvar_cabecalho(f, &cabecalho);
+    if (!salvar_cabecalho(f, &cabecalho)) {
+        falha_processamento_arquivo(f);
+        return;
+    }
     fclose(f);
     BinarioNaTela((char *)binario);
 }

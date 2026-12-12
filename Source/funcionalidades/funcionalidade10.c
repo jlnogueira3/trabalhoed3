@@ -8,6 +8,8 @@
 #include "funcionalidades.h"
 #include "pops.h"
 
+// Exibe um registro ativo por linha, ou "Registro inexistente." se não houver nenhum
+// Não altera o arquivo nem o status
 void funcionalidade10(const char *binario) {
     // Somente leitura
     FILE *f = fopen(binario, "rb");
@@ -18,21 +20,19 @@ void funcionalidade10(const char *binario) {
     }
 
     // Varredura sequencial do primeiro registro até proxByteOffset. O cursor só é movido com
-    // fseek para pular um registro removido (ou a sobra de lixo de um ativo), em ler_proximo_pops
-    int encontrados = 0;
-    int64_t pos = CABECALHO_POPS;
-    while (pos < cabecalho.proxByteOffset) {
-        dados_pops dado;
-        if (!ler_proximo_pops(f, &dado)) {
-            falha_processamento_arquivo(f);
-            return;
-        }
-        if (dado.removido == REGISTRO_ATIVO) {
-            print_dados_pops(&dado);
-            encontrados++;
-            destroi_dados_pops(&dado);
-        }
-        pos += dado.tamanhoRegistro;
+    // fseek para pular um registro removido (ou a sobra de lixo de um ativo)
+    leitor_pops leitor;
+    iniciar_leitor_pops(&leitor, f, &cabecalho);
+    dados_pops dado;
+    int encontrados = 0, estado;
+    while ((estado = proximo_pop(&leitor, &dado, NULL)) == LEITOR_DADO) {
+        print_dados_pops(&dado);
+        encontrados++;
+        destroi_dados_pops(&dado);
+    }
+    if (estado == LEITOR_ERRO) {
+        falha_processamento_arquivo(f);
+        return;
     }
 
     if (encontrados == 0)

@@ -8,6 +8,8 @@
 #include "conexoes.h"
 #include "funcionalidades.h"
 
+// Exibe o registro do RRN informado, ou "Registro inexistente." se o RRN estiver fora do
+// arquivo ou o registro estiver removido. Não altera o arquivo nem o status
 void funcionalidade4(const char *binario, int rrn) {
     // Somente leitura
     FILE *f = fopen(binario, "rb");
@@ -25,9 +27,10 @@ void funcionalidade4(const char *binario, int rrn) {
     }
 
     // Acesso direto: o byte offset é calculado a partir do RRN
-    fseek(f, posicao_registro(rrn), SEEK_SET);
     registro_dados dados;
-    int resultado = leitura_dados(&dados, f);
+    int resultado = LEITURA_ERRO;
+    if (fseek(f, posicao_registro(rrn), SEEK_SET) == 0)
+        resultado = leitura_dados(&dados, f);
     if (resultado == LEITURA_ERRO) {
         falha_processamento_arquivo(f);
         return;

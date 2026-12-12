@@ -6,25 +6,26 @@
 
 #include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 
 #include "entrada.h"
-#include "fornecidas.h"
 #include "funcionalidades.h"
 #include "indice.h"
 #include "lista_removidos.h"
 #include "pops.h"
 
-// Aplica os novos valores ao registro lido de pos e o regrava. Retorna 0 em erro
+// Aplica os novos valores ao registro lido de pos e o regrava. *realocado recebe 1 se o
+// registro foi para outro lugar (o cursor fica longe do fim de pos) e 0 se foi regravado no
+// próprio espaço (o cursor fica no fim do espaço). Retorna 0 em erro
 static int atualizar_registro(FILE *f, cabecalho_pops *cabecalho, indice_pops *indice,
-                              int64_t pos, dados_pops *dado, const criterio_pops *atualizacoes,
-                              int quantidade) {
+                              int64_t pos, dados_pops *dado, const campo_valor *atualizacoes,
+                              int quantidade, int *realocado) {
     int32_t id_antigo = dado->idPoPs;
+    *realocado = 0;
     if (!atualizar_campos_pops(dado, atualizacoes, quantidade))
         return 0;
 
     if (tamanho_dados_pops(dado) <= dado->tamanhoRegistro) {
-        // Cabe no mesmo espaço: regrava no lugar (acesso direto), mantendo o tamanho físico.
+        // Cabe no mesmo espaço: regrava no lugar (acesso direto), mantendo o tamanho físico
         // A sobra é preenchida com '$'
         if (!posicionar_pops(f, pos) || !escrever_registro_pops(f, dado))
             return 0;
@@ -37,6 +38,7 @@ static int atualizar_registro(FILE *f, cabecalho_pops *cabecalho, indice_pops *i
 
     // Não cabe: remove o registro antigo (a chave antiga sai do índice) e insere os novos dados
     // com Worst Fit (a chave nova entra no índice com o novo byte offset)
+    *realocado = 1;
     int32_t id_novo = dado->idPoPs;
     dado->idPoPs = id_antigo;
     if (!remover_registro_pops(f, cabecalho, indice, pos, dado))
@@ -45,6 +47,9 @@ static int atualizar_registro(FILE *f, cabecalho_pops *cabecalho, indice_pops *i
     return inserir_registro_pops(f, cabecalho, indice, dado);
 }
 
+// Faz n atualizações: cada uma lê os critérios e depois os novos valores (pares campo/valor)
+// Um valor que não pode ser gravado é ignorado. Ao final, exibe BinarioNaTela dos dados e do
+// índice
 void funcionalidade14(const char *binario, const char *nome_indice, int n) {
     // Abre dados e índice com rb+, confere os status, carrega o índice e marca os status '0'
     FILE *f, *fi;
@@ -54,51 +59,35 @@ void funcionalidade14(const char *binario, const char *nome_indice, int n) {
 
     // Cada iteração é uma atualização, com seus critérios e seus novos valores
     for (int i = 0; ok && i < n; i++) {
-        criterio_pops *criterios, *atualizacoes;
-        int quantidade_criterios, quantidade_atualizacoes;
-        if (!ler_criterios_pops(&criterios, &quantidade_criterios)) {
-            ok = 0;
-            break;
-        }
-        if (!ler_criterios_pops(&atualizacoes, &quantidade_atualizacoes)) {
-            destroi_criterios_pops(criterios, quantidade_criterios);
-            ok = 0;
-            break;
-        }
+        campo_valor *criterios = NULL, *atualizacoes = NULL;
+        int quantidade_criterios = 0, quantidade_atualizacoes = 0;
+        busca_pops busca;
+        ok = ler_campos(&criterios, &quantidade_criterios) &&
+             ler_campos(&atualizacoes, &quantidade_atualizacoes) &&
+             iniciar_busca_pops(&busca, f, &cabecalho, &indice, criterios, quantidade_criterios,
+                                0);
 
-        // Primeiro encontra todos os registros, depois altera: assim um registro realocado mais
-        // adiante no arquivo não é encontrado de novo na mesma solicitação
-        int64_t *posicoes;
-        size_t encontrados;
-        ok = buscar_registros_pops(f, &cabecalho, &indice, criterios, quantidade_criterios,
-                                   &posicoes, &encontrados);
-        destroi_criterios_pops(criterios, quantidade_criterios);
-
-        // Cada registro encontrado é lido pelo byte offset e atualizado
-        for (size_t j = 0; ok && j < encontrados; j++) {
-            dados_pops dado;
-            ok = ler_registro_pops(f, posicoes[j], &dado);
-            if (ok) {
-                ok = atualizar_registro(f, &cabecalho, &indice, posicoes[j], &dado, atualizacoes,
-                                        quantidade_atualizacoes);
-                destroi_dados_pops(&dado);
-            }
+        // Cada registro encontrado chega já lido e é atualizado. A busca sequencial vai só até
+        // o proxByteOffset do início da solicitação, então um registro realocado para o fim não
+        // é visto de novo. Se ele for para um espaço mais adiante, é visto de novo, mas
+        // reaplicar os mesmos valores não muda nada
+        dados_pops dado;
+        int64_t pos;
+        int estado = LEITOR_FIM, realocado;
+        while (ok && (estado = proximo_encontrado_pops(&busca, &dado, &pos)) == LEITOR_DADO) {
+            ok = atualizar_registro(f, &cabecalho, &indice, pos, &dado, atualizacoes,
+                                    quantidade_atualizacoes, &realocado);
+            destroi_dados_pops(&dado);
+            // Antes da próxima leitura: se o registro foi regravado no lugar, o cursor já está
+            // onde a busca continua e basta o fflush; se foi realocado, é preciso voltar
+            if (ok)
+                ok = realocado ? retomar_busca_pops(&busca) : fflush(f) == 0;
         }
-        free(posicoes);
-        destroi_criterios_pops(atualizacoes, quantidade_atualizacoes);
+        ok = ok && estado == LEITOR_FIM;
+        destroi_campos(criterios, quantidade_criterios);
+        destroi_campos(atualizacoes, quantidade_atualizacoes);
     }
 
-    // Regrava o índice e o cabeçalho de dados, os dois com status '1'
-    if (ok)
-        ok = concluir_alteracao_pops(f, &fi, nome_indice, &cabecalho, &indice);
-    liberar_indice_pops(&indice);
-    if (fi != NULL)
-        fclose(fi);
-    if (!ok) {
-        falha_processamento_arquivo(f);
-        return;
-    }
-    fclose(f);
-    BinarioNaTela((char *)binario);
-    BinarioNaTela((char *)nome_indice);
+    // Regrava o índice e o cabeçalho de dados com status '1', fecha os arquivos e exibe a saída
+    finalizar_alteracao_pops(ok, f, fi, binario, nome_indice, &cabecalho, &indice);
 }

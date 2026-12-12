@@ -3,14 +3,43 @@
 
 // Funcionalidade 1: cria o arquivo binário conectaPoPs a partir do CSV
 
+#include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 #include "conexoes.h"
+#include "entrada.h"
 #include "fornecidas.h"
 #include "funcionalidades.h"
 
+// Quantidade de colunas do conectaPoPs.csv: idPoPs, idPoPsConectado, velocidade, unidadeMedida
+#define COLUNAS_CONEXOES 4
+
+// Converte um campo inteiro do CSV: vazio (nulo) vira -1. Retorna 0 se não for inteiro
+static int campo_inteiro(const char *campo, int *valor) {
+    int32_t numero = VALOR_NULO_INTEIRO;
+    if (campo[0] != '\0' && !converter_inteiro(campo, &numero))
+        return 0;
+    *valor = (int)numero;
+    return 1;
+}
+
+// Monta o registro de uma linha de dados já separada em campos. Retorna 0 se a linha não tiver
+// as quatro colunas ou se um número for inválido
+static int montar_registro(char *campos[], int colunas, registro_dados *dados) {
+    if (colunas != COLUNAS_CONEXOES)
+        return 0;
+    // Registro novo: os campos de controle precisam de valor inicial
+    dados->removido = REGISTRO_ATIVO;
+    dados->encadeamentoPilha = -1;
+    dados->unidadeMedida = campos[3][0] == '\0' ? VALOR_NULO_CHAR : campos[3][0];
+    return campo_inteiro(campos[0], &dados->idPoPs) &&
+           campo_inteiro(campos[1], &dados->idPoPsConectado) &&
+           campo_inteiro(campos[2], &dados->velocidade);
+}
+
+// Lê o CSV (nome em 'csv') e grava o binário (nome em 'binario'). Exibe BinarioNaTela do
+// binário em sucesso, ou "Falha no processamento do arquivo." se um arquivo não abrir ou se uma
+// linha estiver malformada
 void funcionalidade1(const char *csv, const char *binario) {
     // O CSV é texto; o binário é criado do zero e só recebe escrita
     FILE *leitura = fopen(csv, "r");
@@ -28,49 +57,36 @@ void funcionalidade1(const char *csv, const char *binario) {
     // Cabeçalho do arquivo novo, gravado no byte 0 com status '0' enquanto o arquivo é construído
     registro_cabecalho cabecalho;
     inicializar_cabecalho(&cabecalho);
-    escrever_cabecalho(&cabecalho, escrita);
+    int ok = escrever_cabecalho(&cabecalho, escrita);
 
-    // A primeira linha do CSV só tem os nomes das colunas
-    char linha[100];
-    fgets(linha, sizeof(linha), leitura);
+    // A primeira linha do CSV só tem os nomes das colunas. Um CSV vazio gera um arquivo sem
+    // registros, por isso o fim da leitura aqui não é erro
+    char linha[TAM_LINHA_CSV];
+    char *campos[COLUNAS_CONEXOES + 1];
+    int tem_dados = ok && fgets(linha, sizeof(linha), leitura) != NULL;
 
     // Cada linha do CSV vira um registro, gravado em sequência logo após o anterior
-    while (fgets(linha, sizeof(linha), leitura) != NULL) {
-        // velocidade e unidadeMedida podem estar vazios no CSV: o padrão é o valor nulo
+    while (ok && tem_dados && fgets(linha, sizeof(linha), leitura) != NULL) {
+        // Uma linha em branco não é registro. Lê até uma coluna a mais para detectar excesso
+        int colunas = separar_campos_csv(linha, campos, COLUNAS_CONEXOES + 1);
+        if (colunas == 0)
+            continue;
         registro_dados dados;
-        dados.removido = REGISTRO_ATIVO;
-        dados.encadeamentoPilha = -1;
-        dados.velocidade = VALOR_NULO_INTEIRO;
-        dados.unidadeMedida = VALOR_NULO_CHAR;
+        ok = montar_registro(campos, colunas, &dados);
 
-        // Separa os quatro campos trocando cada vírgula por '\0'. Não se usa strtok porque ele
-        // juntaria vírgulas seguidas e perderia os campos vazios
-        char *campo1 = linha;
-        char *campo2 = strchr(campo1, ',');
-        *campo2++ = '\0';
-        char *campo3 = strchr(campo2, ',');
-        *campo3++ = '\0';
-        char *campo4 = strchr(campo3, ',');
-        *campo4++ = '\0';
-        campo4[strcspn(campo4, "\r\n")] = '\0'; // remove a quebra de linha
-
-        dados.idPoPs = atoi(campo1);
-        dados.idPoPsConectado = atoi(campo2);
-        if (campo3[0] != '\0')
-            dados.velocidade = atoi(campo3);
-        if (campo4[0] != '\0')
-            dados.unidadeMedida = campo4[0];
-
-        // Escrita sequencial: o cursor já está no fim do registro anterior
-        escrever_dados(&dados, escrita);
+        // Escrita sequencial: o cursor já está no fim do registro anterior, sem fseek
+        ok = ok && escrever_dados(&dados, escrita);
         cabecalho.proxRRN++;
         cabecalho.nroPares++; // o CSV garante que os pares não se repetem
     }
+    fclose(leitura);
 
     // Arquivo completo: regrava o cabeçalho com os contadores finais e status '1'
     cabecalho.status = STATUS_CONSISTENTE;
-    salvar_cabecalho(escrita, &cabecalho);
+    if (!ok || !salvar_cabecalho(escrita, &cabecalho)) {
+        falha_processamento_arquivo(escrita);
+        return;
+    }
     fclose(escrita);
-    fclose(leitura);
     BinarioNaTela((char *)binario);
 }

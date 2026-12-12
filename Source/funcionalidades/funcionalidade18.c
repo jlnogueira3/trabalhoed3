@@ -1,7 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Funcionalidade 18: conta os ciclos simples do grafo da rede.
+// Funcionalidade 18: conta os ciclos simples do grafo da rede
 // Cada ciclo é contado uma única vez: ele parte do seu vértice de menor posição e é percorrido
 // em um único sentido
 
@@ -27,7 +27,7 @@ typedef struct {
 } passo_ciclo;
 
 // Busca em largura que verifica se, a partir de 'candidato', ainda dá para voltar à origem sem
-// passar pelos vértices do caminho atual. Evita aprofundar caminhos que não fecham ciclo.
+// passar pelos vértices do caminho atual. Evita aprofundar caminhos que não fecham ciclo
 // O retorno precisa chegar por um vértice maior que 'primeiro', para fixar um único sentido
 static int existe_fecho(const grafo *rede, size_t origem, size_t primeiro, size_t candidato,
                         marca_ciclo *marcas, size_t *fila) {
@@ -89,7 +89,7 @@ static void preparar_ciclos(const grafo *rede, marca_ciclo *marcas, size_t *fila
     }
 }
 
-// Busca em profundidade a partir de cada vértice, com pilha explícita guardando o caminho atual.
+// Busca em profundidade a partir de cada vértice, com pilha explícita guardando o caminho atual
 // Retorna 0 se faltar memória
 static int contar_ciclos(const grafo *rede, uint64_t *total) {
     size_t quantidade = rede->quantidade;
@@ -126,6 +126,9 @@ static int contar_ciclos(const grafo *rede, uint64_t *total) {
             // Voltou à origem com pelo menos 3 vértices, no sentido escolhido: um ciclo novo
             if (vizinho == origem && profundidade >= 3 && passo->vertice > pilha[1].vertice)
                 (*total)++;
+            // Podas: um vizinho de posição menor que a origem já foi origem antes (os ciclos dele
+            // já foram contados), um vértice de grau menor que 2 não fecha ciclo e um vértice
+            // do caminho atual não pode se repetir
             if (vizinho <= origem || marcas[vizinho].grau < 2 || marcas[vizinho].no_caminho)
                 continue;
             size_t primeiro = profundidade == 1 ? vizinho : pilha[1].vertice;
@@ -146,8 +149,15 @@ static int contar_ciclos(const grafo *rede, uint64_t *total) {
     return ok;
 }
 
+// Monta o grafo a partir dos dois arquivos ordenados e exibe a quantidade de ciclos simples
+// Em erro, exibe "Falha na execução da funcionalidade."
 void funcionalidade18(const entrada_rede *entrada) {
-    grafo *rede = carregar_grafo(entrada);
+    // Somente leitura: os dois arquivos são abertos aqui, lidos por inteiro para montar o grafo e
+    // fechados antes da contagem
+    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
+    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
+    grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
+    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
     uint64_t total;
     if (rede != NULL && contar_ciclos(rede, &total))
         printf("Quantidade de ciclos: %" PRIu64 "\n", total);

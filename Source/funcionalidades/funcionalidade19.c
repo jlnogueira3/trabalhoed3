@@ -13,11 +13,6 @@
 #include "funcionalidades.h"
 #include "grafo.h"
 
-// Resultado de uma consulta
-#define CONSULTA_ERRO 0
-#define CONSULTA_AUSENTE 1   // não há caminho entre as pontas (ou alguma ponta não existe)
-#define CONSULTA_OK 2
-
 // Arco da rede residual. Os dois sentidos de um enlace ficam em posições vizinhas (2k e 2k+1),
 // então o arco inverso de i é i ^ 1
 typedef struct {
@@ -26,14 +21,16 @@ typedef struct {
     uint64_t capacidade;  // capacidade restante, em Mbps
 } arco_residual;
 
+// Rede residual do Edmonds-Karp e vetores de trabalho da busca em largura
 typedef struct {
-    size_t quantidade;
+    size_t quantidade;     // quantidade de vértices (a mesma do grafo)
     size_t *cabecas;       // primeiro arco de cada vértice
     arco_residual *arcos;
     size_t *pais;          // arco pelo qual a busca em largura chegou a cada vértice
     size_t *fila;
 } rede_residual;
 
+// Libera os vetores da rede residual. Aceita vetores ainda não alocados (NULL)
 static void liberar_residual(rede_residual *residual) {
     free(residual->fila);
     free(residual->pais);
@@ -82,8 +79,9 @@ static int montar_residual(const grafo *rede, rede_residual *residual) {
     return 1;
 }
 
-// Busca em largura da origem ao destino, guardando em 'pais' o arco de chegada de cada vértice.
+// Busca em largura da origem ao destino, guardando em 'pais' o arco de chegada de cada vértice
 // Com exigir_capacidade, só usa arcos com capacidade restante (caminho aumentante)
+// Retorna 1 se alcançou o destino e 0 caso contrário
 static int buscar_caminho(rede_residual *residual, size_t origem, size_t destino,
                           int exigir_capacidade) {
     // SIZE_MAX marca os vértices que ainda não foram alcançados
@@ -108,7 +106,8 @@ static int buscar_caminho(rede_residual *residual, size_t origem, size_t destino
     return 0;
 }
 
-// Calcula o fluxo máximo entre duas pontas distintas, em Mbps
+// Calcula em *total o fluxo máximo entre duas pontas, em Mbps
+// Retorna CONSULTA_OK, CONSULTA_AUSENTE (sem caminho, ou origem igual ao destino) ou CONSULTA_ERRO
 static int fluxo_maximo(const grafo *rede, size_t origem, size_t destino, uint64_t *total) {
     if (origem == destino)
         return CONSULTA_AUSENTE;
@@ -145,19 +144,27 @@ static int fluxo_maximo(const grafo *rede, size_t origem, size_t destino, uint64
     return resultado;
 }
 
+// Monta o grafo e responde 'quantidade_consultas' linhas "número origem destino" com o fluxo
+// máximo do par em Mbps, ou -1 se não houver caminho. Em erro, exibe "Falha na execução da
+// funcionalidade."
 void funcionalidade19(const entrada_rede *entrada, int quantidade_consultas) {
     // O grafo é montado uma vez e usado em todas as consultas
-    grafo *rede = carregar_grafo(entrada);
+    // Somente leitura: os dois arquivos são abertos aqui, lidos por inteiro para montar o grafo e
+    // fechados antes das consultas
+    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
+    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
+    grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
+    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
     int ok = rede != NULL;
 
     // Cada iteração lê uma linha "número origem destino" e exibe o fluxo máximo do par
     for (int i = 0; ok && i < quantidade_consultas; i++) {
-        int32_t numero, id_origem, id_destino;
-        if (!ler_inteiro(&numero) || numero != i + 1 || !ler_inteiro(&id_origem) ||
-            !ler_inteiro(&id_destino)) {
+        int32_t ids[2];
+        if (!ler_consulta(ids, 2)) {
             ok = 0;
             break;
         }
+        int32_t id_origem = ids[0], id_destino = ids[1];
         size_t origem, destino;
         uint64_t total = 0;
         int resultado = CONSULTA_AUSENTE;

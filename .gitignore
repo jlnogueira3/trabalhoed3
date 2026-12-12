@@ -1,2 +1,6 @@
-# Documentos de apoio e especificações (não versionados)
-docs/
+# Documentos de apoio e especificações em PDF (não versionados)
+docs/*.pdf
+# Arquivos gerados
+programaTrab
+*.bin
+tests/__pycache__/

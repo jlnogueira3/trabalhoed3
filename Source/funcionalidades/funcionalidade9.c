@@ -3,6 +3,7 @@
 
 // Funcionalidade 9: cria o índice primário (idPoPs, byteoffset) a partir do arquivo de PoPs
 
+#include <stdint.h>
 #include <stdio.h>
 
 #include "fornecidas.h"
@@ -10,6 +11,8 @@
 #include "indice.h"
 #include "pops.h"
 
+// Lê o arquivo de dados inteiro e grava o índice com uma entrada por registro ativo, em ordem
+// de idPoPs. Exibe BinarioNaTela do índice em sucesso
 void funcionalidade9(const char *binario, const char *nome_indice) {
     // O arquivo de dados só é lido
     FILE *f = fopen(binario, "rb");
@@ -20,23 +23,19 @@ void funcionalidade9(const char *binario, const char *nome_indice) {
     }
 
     // Leitura sequencial do primeiro registro até proxByteOffset. Cada registro ativo gera uma
-    // entrada, inserida já na posição ordenada por idPoPs
-    indice_pops indice = {NULL, 0, 0};
-    int64_t pos = CABECALHO_POPS;
-    int ok = 1;
-    while (ok && pos < cabecalho.proxByteOffset) {
-        dados_pops dado;
-        ok = ler_proximo_pops(f, &dado);
-        if (!ok)
-            break;
-        if (dado.removido == REGISTRO_ATIVO) {
-            ok = inserir_indice_pops(&indice, dado.idPoPs, pos);
-            destroi_dados_pops(&dado);
-        }
-        pos += dado.tamanhoRegistro;
+    // entrada, inserida já na posição ordenada por idPoPs (busca binária no vetor)
+    indice_pops indice = {NULL, 0, 0, 0};
+    leitor_pops leitor;
+    iniciar_leitor_pops(&leitor, f, &cabecalho);
+    dados_pops dado;
+    int64_t pos;
+    int ok = 1, estado = LEITOR_FIM;
+    while (ok && (estado = proximo_pop(&leitor, &dado, &pos)) == LEITOR_DADO) {
+        ok = inserir_indice_pops(&indice, dado.idPoPs, pos);
+        destroi_dados_pops(&dado);
     }
-    // O último registro precisa terminar exatamente em proxByteOffset
-    ok = ok && pos == cabecalho.proxByteOffset;
+    // O leitor confere que o último registro termina exatamente em proxByteOffset
+    ok = ok && estado == LEITOR_FIM;
     fclose(f);
     if (!ok) {
         liberar_indice_pops(&indice);
