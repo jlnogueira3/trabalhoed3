@@ -134,12 +134,12 @@ int ler_campos(campo_valor **campos, int *quantidade) {
     return 1;
 }
 
-// Converte um valor inteiro de conexão: string vazia (NULO) vira -1. Retorna 0 se for inválido
-static int inteiro_ou_nulo(const char *valor, int *numero) {
-    int32_t convertido = VALOR_NULO_INTEIRO;
-    if (valor[0] != '\0' && !converter_inteiro(valor, &convertido))
+// Conversão comum ao CSV e ao teclado: vazio (nulo) vira -1; inválido não altera *valor
+int converter_inteiro_ou_nulo(const char *campo, int *valor) {
+    int32_t numero = VALOR_NULO_INTEIRO;
+    if (campo[0] != '\0' && !converter_inteiro(campo, &numero))
         return 0;
-    *numero = (int)convertido;
+    *valor = (int)numero;
     return 1;
 }
 
@@ -158,19 +158,14 @@ int ler_insercao_conexao(registro_dados *dado) {
     if (ok) {
         dado->removido = REGISTRO_ATIVO;
         dado->encadeamentoPilha = -1;
-        dado->unidadeMedida = valores[3][0] == '\0' ? VALOR_NULO_CHAR : valores[3][0];
-        ok = inteiro_ou_nulo(valores[0], &dado->idPoPs) &&
-             inteiro_ou_nulo(valores[1], &dado->idPoPsConectado) &&
-             inteiro_ou_nulo(valores[2], &dado->velocidade) && strlen(valores[3]) <= 1;
+        ok = converter_inteiro_ou_nulo(valores[0], &dado->idPoPs) &&
+             converter_inteiro_ou_nulo(valores[1], &dado->idPoPsConectado) &&
+             converter_inteiro_ou_nulo(valores[2], &dado->velocidade) &&
+             converter_unidade_conexao(valores[3], &dado->unidadeMedida);
     }
     for (int i = 0; i < 4; i++)
         free(valores[i]);
     return ok;
-}
-
-// '|' é o delimitador dos nomes no arquivo, então não pode aparecer dentro de um nome
-static int nome_valido(const char *nome) {
-    return strchr(nome, '|') == NULL;
 }
 
 // Os campos de controle (removido, encadeamento e tamanho) são definidos na inserção, em
@@ -184,8 +179,8 @@ int ler_insercao_pops(dados_pops *dado) {
     int resultado = ENTRADA_ERRO;
     if (id != NULL && dado->nomePoPs != NULL && dado->nomePais != NULL && sigla != NULL) {
         // idPoPs é a chave primária e não pode ser nulo
-        resultado = converter_inteiro(id, &dado->idPoPs) && nome_valido(dado->nomePoPs) &&
-                            nome_valido(dado->nomePais) && strlen(sigla) <= 2
+        resultado = converter_inteiro(id, &dado->idPoPs) && nome_pops_valido(dado->nomePoPs) &&
+                            nome_pops_valido(dado->nomePais) && strlen(sigla) <= 2
                         ? ENTRADA_OK
                         : ENTRADA_INVALIDA;
         preencher_sigla_pops(dado->siglaPais, sigla);
@@ -216,10 +211,10 @@ int atualizar_campos_pops(dados_pops *dado, const campo_valor *campos, int quant
             // Um id nulo ou que não é inteiro não é gravado: converter_inteiro só altera o
             // campo quando a conversão dá certo
             converter_inteiro(valor, &dado->idPoPs);
-        } else if (strcmp(chave, "nomePoPs") == 0 && nome_valido(valor)) {
+        } else if (strcmp(chave, "nomePoPs") == 0 && nome_pops_valido(valor)) {
             if (!trocar_nome(&dado->nomePoPs, valor))
                 return 0;
-        } else if (strcmp(chave, "nomePais") == 0 && nome_valido(valor)) {
+        } else if (strcmp(chave, "nomePais") == 0 && nome_pops_valido(valor)) {
             if (!trocar_nome(&dado->nomePais, valor))
                 return 0;
         } else if (strcmp(chave, "siglaPais") == 0 && strlen(valor) <= 2) {
@@ -240,26 +235,4 @@ int ler_consulta(int32_t ids[], int quantidade) {
             return 0;
     }
     return 1;
-}
-
-// Não se usa strtok porque ele juntaria vírgulas seguidas e perderia os campos vazios
-int separar_campos_csv(char *linha, char *campos[], int max) {
-    linha[strcspn(linha, "\r\n")] = '\0';
-    if (linha[strspn(linha, " \t")] == '\0')
-        return 0;
-    int n = 0;
-    campos[n++] = linha;
-    // Cada vírgula encerra um campo e o próximo começa logo depois dela
-    for (char *p = linha; *p != '\0' && n < max; p++) {
-        if (*p == ',') {
-            *p = '\0';
-            campos[n++] = p + 1;
-        }
-    }
-    // Campo só com espaços representa um valor nulo
-    for (int i = 0; i < n; i++) {
-        if (campos[i][strspn(campos[i], " \t")] == '\0')
-            campos[i][0] = '\0';
-    }
-    return n;
 }

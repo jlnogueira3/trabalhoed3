@@ -7,6 +7,7 @@
 #include <stdio.h>
 
 #include "arquivo.h"
+#include "entrada.h"
 #include "indice.h"
 #include "pops.h"
 
@@ -91,4 +92,38 @@ int inserir_registro_pops(FILE *f, cabecalho_pops *cabecalho, indice_pops *indic
         return 0;
     cabecalho->nroPoPs++;
     return 1;
+}
+
+// Aplica os novos valores ao registro lido de pos e o regrava. *realocado recebe 1 se o
+// registro foi para outro lugar (o cursor fica longe do fim de pos) e 0 se foi regravado no
+// próprio espaço (o cursor fica no fim do espaço). Retorna 0 em erro
+int atualizar_registro_pops(FILE *f, cabecalho_pops *cabecalho, indice_pops *indice,
+                              int64_t pos, dados_pops *dado, const campo_valor *atualizacoes,
+                              int quantidade, int *realocado) {
+    int32_t id_antigo = dado->idPoPs;
+    *realocado = 0;
+    if (!atualizar_campos_pops(dado, atualizacoes, quantidade))
+        return 0;
+
+    if (tamanho_dados_pops(dado) <= dado->tamanhoRegistro) {
+        // Cabe no mesmo espaço: regrava no lugar (acesso direto), mantendo o tamanho físico
+        // A sobra é preenchida com '$'
+        if (!posicionar_pops(f, pos) || !escrever_registro_pops(f, dado))
+            return 0;
+        // Se o id mudou, a entrada sai da posição antiga do índice e entra na nova
+        if (dado->idPoPs != id_antigo)
+            return remover_indice_pops(indice, id_antigo) &&
+                   inserir_indice_pops(indice, dado->idPoPs, pos);
+        return 1;
+    }
+
+    // Não cabe: remove o registro antigo (a chave antiga sai do índice) e insere os novos dados
+    // com Worst Fit (a chave nova entra no índice com o novo byte offset)
+    *realocado = 1;
+    int32_t id_novo = dado->idPoPs;
+    dado->idPoPs = id_antigo;
+    if (!remover_registro_pops(f, cabecalho, indice, pos, dado))
+        return 0;
+    dado->idPoPs = id_novo;
+    return inserir_registro_pops(f, cabecalho, indice, dado);
 }

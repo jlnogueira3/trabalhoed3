@@ -83,10 +83,23 @@ void liberar_juncao(juncao *estado) {
     estado->capacidade = 0;
 }
 
-// Os arquivos são fechados pela funcionalidade que os abriu, por meio desta função
+// Fecha o par de arquivos aberto pela funcionalidade 16 ou pelo carregador do grafo
 void fechar_arquivos_juncao(FILE *arquivo_pops, FILE *arquivo_conexoes) {
     if (arquivo_pops != NULL)
         fclose(arquivo_pops);
     if (arquivo_conexoes != NULL)
         fclose(arquivo_conexoes);
+}
+
+// Exibe uma linha da junção: os campos do PoP e, para cada conexão, idPoPsConectado, velocidade
+// e unidadeMedida, tudo separado por espaço
+void imprimir_linha_juncao(const dados_pops *pop, const registro_dados *conexoes,
+                           size_t quantidade) {
+    imprimir_campos_pops(pop);
+    // As conexões já vêm na ordem do arquivo ordenado (idPoPsConectado crescente)
+    for (size_t i = 0; i < quantidade; i++) {
+        putchar(' ');
+        imprimir_conexao(&conexoes[i]);
+    }
+    putchar('\n');
 }

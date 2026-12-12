@@ -72,11 +72,17 @@ Campos nulos são exibidos como `NULO`.
 │   ├── conexoes.h               arquivo conectaPoPs (trabalho 1)
 │   ├── pops.h                   arquivo de PoPs (trabalho 2)
 │   ├── indice.h                 índice primário de PoPs (trabalho 2)
-│   ├── lista_removidos.h        remoção e inserção com Worst Fit (trabalho 2)
-│   ├── entrada.h                leitura da entrada padrão e das linhas do CSV
+│   ├── lista_removidos.h        remoção, inserção e atualização com Worst Fit (trabalho 2)
+│   ├── pilha_removidos.h        espaços fixos do conectaPoPs (trabalho 1)
+│   ├── entrada.h                entrada padrão e conversão de valores
+│   ├── csv.h                    separação das linhas e montagem dos registros CSV
+│   ├── ordenacao.h              critérios, carga, comparação e gravação ordenada
 │   ├── memoria.h                crescimento de vetores e cópia de textos
 │   ├── juncao.h                 leitura conjunta dos arquivos ordenados (trabalho 3)
 │   ├── grafo.h                  grafo da rede (trabalho 3)
+│   ├── ciclos.h                 contagem de ciclos simples
+│   ├── fluxo.h                  fluxo máximo e rede residual
+│   ├── caminhos.h               menores caminhos com parada
 │   └── fornecidas.h             funções fornecidas pela disciplina
 ├── Source/
 │   ├── funcionalidades/
@@ -84,10 +90,13 @@ Campos nulos são exibidos como `NULO`.
 │   ├── auxiliares/
 │   │   ├── arquivo.c, conexoes.c, pops.c, indice.c, lista_removidos.c
 │   │   ├── entrada.c, juncao.c, grafo.c, memoria.c
+│   │   ├── csv.c, pilha_removidos.c, ordenacao.c
+│   │   ├── ciclos.c, fluxo.c, caminhos.c
 │   │   └── fornecidas.c         funções fornecidas (não alteradas)
 │   ├── conectaPoPs.csv
 │   └── PoPs.csv
 ├── tests/test_pops.py           testes de integração do trabalho 2
+├── tests/test_modularizacao.py  regressões das funcionalidades 1 a 20
 ├── CMakeLists.txt
 ├── makefile
 └── README.md
@@ -95,22 +104,32 @@ Campos nulos são exibidos como `NULO`.
 
 ### Organização dos arquivos
 
-- **`funcionalidades/`**: cada arquivo mostra o fluxo completo da sua funcionalidade (abrir,
-  ler o cabeçalho, marcar o status, percorrer ou alterar, gravar o cabeçalho, fechar). Um
-  algoritmo usado por uma única funcionalidade fica no arquivo dela (ordenação na 15, ciclos
-  na 18, fluxo máximo na 19, Dijkstra na 20).
-- **`auxiliares/`**: o que duas ou mais funcionalidades usam, agrupado por tipo de arquivo.
+- **`funcionalidades/`**: cada `funcionalidadeN.c` contém apenas a definição de
+  `funcionalidadeN`, que coordena a operação e a sua saída.
+- **`auxiliares/`**: funções de apoio agrupadas por responsabilidade, inclusive quando usadas
+  por uma única funcionalidade. Os detalhes internos continuam `static` dentro desses módulos;
+  apenas as operações necessárias aos outros arquivos aparecem nos headers.
   - **`arquivo`**: leitura e gravação do byte de status, mensagens e tipos comuns.
   - **`conexoes`**: cabeçalho, registro, impressão e critérios do conectaPoPs.
   - **`pops`**: cabeçalho, leitura sequencial e direta, escrita, impressão e critérios de PoPs.
   - **`indice`**: índice em memória (busca binária, inserção e remoção ordenadas), leitura e
     gravação do arquivo de índice e busca de registros por critérios.
-  - **`lista_removidos`**: remoção lógica e inserção com Worst Fit, com a lista em ordem
-    decrescente de tamanho.
-  - **`entrada`**: leitura de argumentos, quantidades, critérios e registros novos.
+  - **`lista_removidos`**: remoção lógica, inserção e atualização com Worst Fit, com a lista em
+    ordem decrescente de tamanho.
+  - **`pilha_removidos`**: marcação e reutilização de registros fixos do conectaPoPs.
+  - **`entrada`**: argumentos, quantidades, critérios, registros novos e conversões de inteiros.
+    A conversão de inteiros nulos da funcionalidade 1 é compartilhada por CSV, busca,
+    inserção, remoção e atualização de conexões.
+  - **`csv`**: separação de campos e montagem dos registros dos dois CSVs. Reaproveita a
+    conversão numérica de `entrada` e a validação de nomes de `pops`.
+  - **`ordenacao`**: critérios, comparadores, carga dos registros ativos e gravação compactada;
+    o contexto do `qsort_r` continua local, sem variável global.
   - **`juncao`**: leitor que percorre os dois arquivos ordenados ao mesmo tempo e entrega
-    cada PoP com as suas conexões (16 a 20). Os arquivos são abertos pela funcionalidade.
-  - **`grafo`**: monta a lista de adjacência a partir da junção (17 a 20).
+    cada PoP com as suas conexões (16 a 20), além da impressão da linha da funcionalidade 16.
+  - **`grafo`**: abre os dois arquivos, monta a lista de adjacência e fecha os arquivos antes
+    de devolver a rede em RAM (17 a 20).
+  - **`ciclos`**, **`fluxo`** e **`caminhos`**: algoritmos das funcionalidades 18, 19 e 20,
+    respectivamente. Suas estruturas e rotinas internas ficam privadas nos módulos.
   - **`memoria`**: crescimento de vetores e cópia de textos, usados por vários módulos.
 
 ---
@@ -438,6 +457,16 @@ temporárias e conferem a saída e o conteúdo dos arquivos binários:
 ```bash
 make
 python3 tests/test_pops.py --program ./programaTrab
+python3 tests/test_modularizacao.py --program ./programaTrab
+```
+
+O segundo conjunto verifica os vinte arquivos de funcionalidades, resultados conhecidos de
+ordenação e algoritmos de grafo, entradas inválidas, valores nulos e limites numéricos. Também
+aceita um executável anterior para comparar stdout, stderr, código de saída e todos os bytes
+dos arquivos de cada execução:
+
+```bash
+python3 tests/test_modularizacao.py --program ./programaTrab --reference /caminho/programa-anterior
 ```
 
 ---

@@ -273,3 +273,8 @@ int atende_criterios_pops(const dados_pops *dado, const campo_valor *criterios, 
     }
     return 1;
 }
+
+// '|' é o delimitador dos nomes no arquivo, então não pode aparecer dentro de um nome
+int nome_pops_valido(const char *nome) {
+    return strchr(nome, '|') == NULL;
+}

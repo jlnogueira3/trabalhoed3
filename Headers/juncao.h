@@ -51,4 +51,8 @@ void liberar_juncao(juncao *estado);
 // Fecha os dois arquivos da junção, os que estiverem abertos
 void fechar_arquivos_juncao(FILE *arquivo_pops, FILE *arquivo_conexoes);
 
+// Exibe os campos do PoP e suas conexões em uma linha, na ordem recebida.
+void imprimir_linha_juncao(const dados_pops *pop, const registro_dados *conexoes,
+                          size_t quantidade);
+
 #endif // TRABALHOED3_JUNCAO_H

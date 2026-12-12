@@ -3,39 +3,12 @@
 
 // Funcionalidade 1: cria o arquivo binário conectaPoPs a partir do CSV
 
-#include <stdint.h>
 #include <stdio.h>
 
 #include "conexoes.h"
-#include "entrada.h"
+#include "csv.h"
 #include "fornecidas.h"
 #include "funcionalidades.h"
-
-// Quantidade de colunas do conectaPoPs.csv: idPoPs, idPoPsConectado, velocidade, unidadeMedida
-#define COLUNAS_CONEXOES 4
-
-// Converte um campo inteiro do CSV: vazio (nulo) vira -1. Retorna 0 se não for inteiro
-static int campo_inteiro(const char *campo, int *valor) {
-    int32_t numero = VALOR_NULO_INTEIRO;
-    if (campo[0] != '\0' && !converter_inteiro(campo, &numero))
-        return 0;
-    *valor = (int)numero;
-    return 1;
-}
-
-// Monta o registro de uma linha de dados já separada em campos. Retorna 0 se a linha não tiver
-// as quatro colunas ou se um número for inválido
-static int montar_registro(char *campos[], int colunas, registro_dados *dados) {
-    if (colunas != COLUNAS_CONEXOES)
-        return 0;
-    // Registro novo: os campos de controle precisam de valor inicial
-    dados->removido = REGISTRO_ATIVO;
-    dados->encadeamentoPilha = -1;
-    dados->unidadeMedida = campos[3][0] == '\0' ? VALOR_NULO_CHAR : campos[3][0];
-    return campo_inteiro(campos[0], &dados->idPoPs) &&
-           campo_inteiro(campos[1], &dados->idPoPsConectado) &&
-           campo_inteiro(campos[2], &dados->velocidade);
-}
 
 // Lê o CSV (nome em 'csv') e grava o binário (nome em 'binario'). Exibe BinarioNaTela do
 // binário em sucesso, ou "Falha no processamento do arquivo." se um arquivo não abrir ou se uma
@@ -72,7 +45,7 @@ void funcionalidade1(const char *csv, const char *binario) {
         if (colunas == 0)
             continue;
         registro_dados dados;
-        ok = montar_registro(campos, colunas, &dados);
+        ok = montar_conexao_csv(campos, colunas, &dados);
 
         // Escrita sequencial: o cursor já está no fim do registro anterior, sem fseek
         ok = ok && escrever_dados(&dados, escrita);

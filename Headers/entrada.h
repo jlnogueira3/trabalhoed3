@@ -1,8 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-// Leitura da entrada padrão (argumentos, números, pares campo/valor, registros novos e consultas)
-// e separação das linhas dos arquivos CSV
+// Entrada padrão e conversão de valores (argumentos, números, campos e consultas)
 #ifndef TRABALHOED3_ENTRADA_H
 #define TRABALHOED3_ENTRADA_H
 
@@ -16,9 +15,6 @@
 #define ENTRADA_ERRO 0       // a entrada acabou ou está malformada
 #define ENTRADA_OK 1         // registro lido e válido
 #define ENTRADA_INVALIDA 2   // a linha foi lida, mas um valor não pode ser gravado
-
-// Tamanho máximo de uma linha dos arquivos CSV, contando a quebra de linha e o '\0'
-#define TAM_LINHA_CSV 512
 
 // Lê um argumento de até 99 caracteres. Retorna 0 se ele não existir ou estiver incompleto
 int ler_argumento(char argumento[100]);
@@ -59,9 +55,7 @@ int atualizar_campos_pops(dados_pops *dado, const campo_valor *campos, int quant
 // vez, seguido de 'quantidade' idPoPs. Retorna 0 se faltar um valor ou se ele for inválido
 int ler_consulta(int32_t ids[], int quantidade);
 
-// Separa uma linha do CSV em até 'max' campos, trocando cada vírgula por '\0' e removendo a
-// quebra de linha. Um campo vazio ou só com espaços vira string vazia (valor nulo); os demais
-// ficam como estão. Retorna a quantidade de campos, ou 0 se a linha estiver em branco
-int separar_campos_csv(char *linha, char *campos[], int max);
+// Converte texto inteiro ou vazio (NULO -> -1), sem alterar *valor em erro.
+int converter_inteiro_ou_nulo(const char *campo, int *valor);
 
 #endif // TRABALHOED3_ENTRADA_H

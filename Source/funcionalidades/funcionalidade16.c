@@ -11,19 +11,6 @@
 #include "juncao.h"
 #include "pops.h"
 
-// Exibe uma linha da junção: os campos do PoP e, para cada conexão, idPoPsConectado, velocidade
-// e unidadeMedida, tudo separado por espaço
-static void imprimir_linha(const dados_pops *pop, const registro_dados *conexoes,
-                           size_t quantidade) {
-    imprimir_campos_pops(pop);
-    // As conexões já vêm na ordem do arquivo ordenado (idPoPsConectado crescente)
-    for (size_t i = 0; i < quantidade; i++) {
-        putchar(' ');
-        imprimir_conexao(&conexoes[i]);
-    }
-    putchar('\n');
-}
-
 // Lê os dois arquivos ordenados por idPoPs e exibe uma linha para cada PoP com conexões
 // PoPs sem conexão não aparecem. Sem nenhuma linha, exibe "Registro inexistente."
 // Em erro, exibe "Falha no processamento do arquivo." depois das linhas já exibidas
@@ -45,7 +32,7 @@ void funcionalidade16(const entrada_rede *entrada) {
         if (leitura != LEITOR_DADO)
             break;
         if (quantidade > 0) {
-            imprimir_linha(&pop, conexoes, quantidade);
+            imprimir_linha_juncao(&pop, conexoes, quantidade);
             linhas++;
         }
         destroi_dados_pops(&pop);

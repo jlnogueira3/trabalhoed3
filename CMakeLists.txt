@@ -7,7 +7,7 @@ project(trabalhoed3 C)
 set(CMAKE_C_STANDARD 11)
 
 include_directories(Headers)
-file(GLOB FUNCIONALIDADES Source/funcionalidades/*.c)
-file(GLOB AUXILIARES Source/auxiliares/*.c)
+file(GLOB FUNCIONALIDADES CONFIGURE_DEPENDS Source/funcionalidades/*.c)
+file(GLOB AUXILIARES CONFIGURE_DEPENDS Source/auxiliares/*.c)
 
 add_executable(trabalhoed3 main.c ${FUNCIONALIDADES} ${AUXILIARES})

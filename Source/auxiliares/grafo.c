@@ -154,7 +154,8 @@ static int montar_adjacencias(construcao_grafo *construcao) {
 }
 
 // Lê a junção inteira, inclusive os PoPs sem conexão, para que todos os vértices existam
-grafo *carregar_grafo(const entrada_rede *entrada, FILE *arquivo_pops, FILE *arquivo_conexoes) {
+static grafo *construir_grafo(const entrada_rede *entrada, FILE *arquivo_pops,
+                              FILE *arquivo_conexoes) {
     grafo *rede = calloc(1, sizeof(*rede));
     if (rede == NULL)
         return NULL;
@@ -198,4 +199,13 @@ void destruir_grafo(grafo *rede) {
 // O produto é exato porque o peso em Gbps veio de um valor inteiro em Mbps dividido por 1024
 uint64_t peso_em_mbps(double peso_gbps) {
     return (uint64_t)(peso_gbps * MBPS_POR_GBPS);
+}
+
+// Abre e fecha os dois arquivos em um único lugar para as funcionalidades 17 a 20.
+grafo *carregar_grafo(const entrada_rede *entrada) {
+    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
+    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
+    grafo *rede = construir_grafo(entrada, arquivo_pops, arquivo_conexoes);
+    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
+    return rede;
 }

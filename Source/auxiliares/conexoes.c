@@ -140,23 +140,9 @@ void imprimir_conexao(const registro_dados *dados) {
         printf(" %c", dados->unidadeMedida);
 }
 
-// Converte o valor de um campo inteiro: string vazia (NULO) vira -1
-// Retorna 0 se o valor não for um inteiro válido
-static int valor_inteiro(const char *valor, int *numero) {
-    if (valor[0] == '\0') {
-        *numero = VALOR_NULO_INTEIRO;
-        return 1;
-    }
-    int32_t convertido;
-    if (!converter_inteiro(valor, &convertido))
-        return 0;
-    *numero = (int)convertido;
-    return 1;
-}
-
 // Converte o valor de unidadeMedida: string vazia (NULO) vira '$'
 // Retorna 0 se o valor tiver mais de um caractere
-static int valor_unidade(const char *valor, char *unidade) {
+int converter_unidade_conexao(const char *valor, char *unidade) {
     if (valor[0] == '\0') {
         *unidade = VALOR_NULO_CHAR;
         return 1;
@@ -177,13 +163,13 @@ int atende_criterios(const registro_dados *dado, const campo_valor *criterios, i
         char unidade;
         int atende;
         if (strcmp(chave, "idPoPs") == 0)
-            atende = valor_inteiro(valor, &numero) && dado->idPoPs == numero;
+            atende = converter_inteiro_ou_nulo(valor, &numero) && dado->idPoPs == numero;
         else if (strcmp(chave, "idPoPsConectado") == 0)
-            atende = valor_inteiro(valor, &numero) && dado->idPoPsConectado == numero;
+            atende = converter_inteiro_ou_nulo(valor, &numero) && dado->idPoPsConectado == numero;
         else if (strcmp(chave, "velocidade") == 0)
-            atende = valor_inteiro(valor, &numero) && dado->velocidade == numero;
+            atende = converter_inteiro_ou_nulo(valor, &numero) && dado->velocidade == numero;
         else if (strcmp(chave, "unidadeMedida") == 0)
-            atende = valor_unidade(valor, &unidade) && dado->unidadeMedida == unidade;
+            atende = converter_unidade_conexao(valor, &unidade) && dado->unidadeMedida == unidade;
         else
             atende = 0;
         if (!atende)
@@ -198,12 +184,12 @@ void aplicar_atualizacoes(registro_dados *dado, const campo_valor *atualizacoes,
         const char *chave = atualizacoes[j].chave;
         const char *valor = atualizacoes[j].valor;
         if (strcmp(chave, "idPoPs") == 0)
-            valor_inteiro(valor, &dado->idPoPs);
+            converter_inteiro_ou_nulo(valor, &dado->idPoPs);
         else if (strcmp(chave, "idPoPsConectado") == 0)
-            valor_inteiro(valor, &dado->idPoPsConectado);
+            converter_inteiro_ou_nulo(valor, &dado->idPoPsConectado);
         else if (strcmp(chave, "velocidade") == 0)
-            valor_inteiro(valor, &dado->velocidade);
+            converter_inteiro_ou_nulo(valor, &dado->velocidade);
         else if (strcmp(chave, "unidadeMedida") == 0)
-            valor_unidade(valor, &dado->unidadeMedida);
+            converter_unidade_conexao(valor, &dado->unidadeMedida);
     }
 }

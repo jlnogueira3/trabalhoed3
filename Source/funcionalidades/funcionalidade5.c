@@ -4,27 +4,12 @@
 // Funcionalidade 5: n remoções lógicas no conectaPoPs, com pilha de removidos
 
 #include <stdio.h>
-#include <string.h>
 
 #include "conexoes.h"
 #include "entrada.h"
 #include "fornecidas.h"
 #include "funcionalidades.h"
-
-// Regrava como removido o registro que acabou de ser lido (o cursor está no fim dele): byte
-// 'removido', encadeamento com o antigo topo da pilha e lixo. Retorna 0 em erro
-static int marcar_removido(FILE *f, int topo_anterior) {
-    // Lixo que completa o registro depois de removido(1) e encadeamentoPilha(4)
-    char lixo[TAM_REGISTRO - TAM_CONTROLE_REMOCAO];
-    memset(lixo, VALOR_NULO_CHAR, sizeof(lixo));
-    char removido = REGISTRO_REMOVIDO;
-    // Volta ao início do registro lido. Depois da escrita, o cursor fica no próximo registro, e
-    // o fflush é exigido pelo padrão C antes da próxima leitura
-    return fseek(f, -TAM_REGISTRO, SEEK_CUR) == 0 &&
-           fwrite(&removido, sizeof(char), 1, f) == 1 &&
-           fwrite(&topo_anterior, sizeof(int), 1, f) == 1 &&
-           fwrite(lixo, sizeof(char), sizeof(lixo), f) == sizeof(lixo) && fflush(f) == 0;
-}
+#include "pilha_removidos.h"
 
 // Faz n remoções: cada uma lê m pares campo/valor e remove todos os registros ativos que
 // atendem a eles, empilhando-os. nroPares não muda (comportamento do run.codes, caso 9)
@@ -62,7 +47,7 @@ void funcionalidade5(const char *binario, int n) {
             } else if (resultado == LEITURA_OK &&
                        atende_criterios(&dado, criterios, quantidade)) {
                 // O registro removido passa a ser o topo da pilha
-                ok = marcar_removido(f, cabecalho.topoPilha);
+                ok = marcar_conexao_removida(f, cabecalho.topoPilha);
                 cabecalho.topoPilha = rrn;
                 cabecalho.nroRegRem++;
             }
