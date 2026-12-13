@@ -185,17 +185,7 @@ grafo *carregar_grafo(const entrada_rede *entrada, FILE *arquivo_pops, FILE *arq
     return rede;
 }
 
-// Abre os arquivos ordenados em modo de leitura, monta o grafo e fecha ambos.
-// Retorna NULL em erro; o chamador deve liberar o grafo retornado com destruir_grafo.
-grafo *abrir_e_carregar_grafo(const entrada_rede *entrada) {
-    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
-    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
-    grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
-    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
-    return rede;
-}
-
-// Exibe os vértices com adjacências e os pesos em Mbps; não altera o grafo.
+// Exibe os vértices com adjacências e os pesos em Mbps; não altera o grafo
 void imprimir_grafo(const grafo *rede) {
     // Uma linha por vértice com adjacências, em ordem de idPoPs; vértices isolados não aparecem
     for (size_t i = 0; i < rede->quantidade; i++) {

@@ -12,13 +12,18 @@
 // campos do PoP e, para cada vizinho, idPoPsConectado e velocidade em Mbps
 // Em erro, exibe "Falha na execução da funcionalidade."
 void funcionalidade17(const entrada_rede *entrada) {
-    // Carrega o grafo dos dois arquivos e fecha os arquivos antes de prosseguir.
-    grafo *rede = abrir_e_carregar_grafo(entrada);
+    // Somente leitura: os dois arquivos são abertos aqui, lidos por inteiro para montar o grafo e
+    // fechados antes da saída
+    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
+    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
+    grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
+    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
     if (rede == NULL) {
         puts(MSG_FALHA_FUNCIONALIDADE);
         return;
     }
 
+    // Uma linha por vértice com adjacências, em ordem de idPoPs; vértices isolados não aparecem
     imprimir_grafo(rede);
     destruir_grafo(rede);
 }

@@ -47,10 +47,7 @@ typedef struct grafo {
 // pela funcionalidade (ou ser NULL, o que é erro). Não fecha os arquivos. Retorna NULL em erro
 grafo *carregar_grafo(const entrada_rede *entrada, FILE *arquivo_pops, FILE *arquivo_conexoes);
 
-// Abre os dois arquivos em rb, monta o grafo e fecha ambos. Retorna NULL em erro.
-grafo *abrir_e_carregar_grafo(const entrada_rede *entrada);
-
-// Exibe a lista de adjacência em Mbps, omitindo os vértices isolados.
+// Exibe a lista de adjacência em Mbps, omitindo os vértices isolados
 void imprimir_grafo(const grafo *rede);
 
 // Libera os vértices, os nomes e as adjacências. Aceita NULL
