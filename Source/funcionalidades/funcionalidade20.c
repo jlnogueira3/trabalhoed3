@@ -19,12 +19,8 @@
 // Em erro, exibe "Falha na execução da funcionalidade."
 void funcionalidade20(const entrada_rede *entrada, int quantidade_consultas) {
     // O grafo é montado uma vez e usado em todas as consultas
-    // Somente leitura: os dois arquivos são abertos aqui, lidos por inteiro para montar o grafo e
-    // fechados antes das consultas
-    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
-    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
-    grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
-    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
+    // Carrega o grafo dos dois arquivos e fecha os arquivos antes de prosseguir.
+    grafo *rede = abrir_e_carregar_grafo(entrada);
     int ok = rede != NULL;
 
     // Cada iteração lê uma linha "número origem destino parada" e exibe o comprimento do caminho
