@@ -16,12 +16,8 @@
 // Monta o grafo a partir dos dois arquivos ordenados e exibe a quantidade de ciclos simples
 // Em erro, exibe "Falha na execução da funcionalidade."
 void funcionalidade18(const entrada_rede *entrada) {
-    // Somente leitura: os dois arquivos são abertos aqui, lidos por inteiro para montar o grafo e
-    // fechados antes da contagem
-    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
-    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
-    grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
-    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
+    // Carrega o grafo dos dois arquivos e fecha os arquivos antes de prosseguir.
+    grafo *rede = abrir_e_carregar_grafo(entrada);
     uint64_t total;
     if (rede != NULL && contar_ciclos(rede, &total))
         printf("Quantidade de ciclos: %" PRIu64 "\n", total);
