@@ -3,6 +3,7 @@
 
 #include "grafo.h"
 
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -182,6 +183,31 @@ grafo *carregar_grafo(const entrada_rede *entrada, FILE *arquivo_pops, FILE *arq
         return NULL;
     }
     return rede;
+}
+
+// Abre os arquivos ordenados em modo de leitura, monta o grafo e fecha ambos.
+// Retorna NULL em erro; o chamador deve liberar o grafo retornado com destruir_grafo.
+grafo *abrir_e_carregar_grafo(const entrada_rede *entrada) {
+    FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
+    FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
+    grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
+    fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
+    return rede;
+}
+
+// Exibe os vértices com adjacências e os pesos em Mbps; não altera o grafo.
+void imprimir_grafo(const grafo *rede) {
+    // Uma linha por vértice com adjacências, em ordem de idPoPs; vértices isolados não aparecem
+    for (size_t i = 0; i < rede->quantidade; i++) {
+        if (rede->vertices[i].primeira == NULL)
+            continue;
+        imprimir_campos_pops(&rede->vertices[i].pop);
+        // Percorre a lista de adjacência, já em ordem crescente de idPoPsConectado
+        for (const adjacencia_grafo *no = rede->vertices[i].primeira; no; no = no->proxima)
+            printf(" %" PRId32 " %" PRIu64 " Mbps", no->idPoPsConectado,
+                   peso_em_mbps(no->peso_gbps));
+        putchar('\n');
+    }
 }
 
 // Libera tudo o que carregar_grafo alocou
