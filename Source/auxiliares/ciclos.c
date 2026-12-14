@@ -1,7 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-#include "ciclos.h"
+#include "grafos/ciclos.h"
 
 #include <stdlib.h>
 

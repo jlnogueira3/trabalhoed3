@@ -15,6 +15,8 @@
 static int despachar_ordenacao(void) {
     char entrada[100], saida[100];
     int tipo, quantidade;
+    // ler_argumento lê um argumento da entrada, está em entrada.c
+    // ler_quantidade lê um inteiro não negativo, está em entrada.c
     if (!ler_argumento(entrada) || !ler_quantidade(&tipo) || !ler_argumento(saida) ||
         !ler_quantidade(&quantidade))
         return 0;
@@ -55,6 +57,7 @@ static int despachar_arquivos(int opcao) {
     if (!ler_argumento(arg1) || (opcao != 2 && opcao != 10 && !ler_argumento(arg2)))
         return 0;
     // O RRN da 4 pode ser qualquer inteiro; o n das 3, 5, 6 e 7 não pode ser negativo
+    // converter_inteiro converte o texto em inteiro de 32 bits, está em entrada.c
     if (opcao >= 3 && opcao <= 7 &&
         (!converter_inteiro(arg2, &numero) || (opcao != 4 && numero < 0)))
         return 0;

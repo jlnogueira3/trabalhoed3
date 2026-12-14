@@ -5,7 +5,7 @@
 
 #include <stdio.h>
 
-#include "conexoes.h"
+#include "conexoes/conexoes.h"
 #include "csv.h"
 #include "fornecidas.h"
 #include "funcionalidades.h"
@@ -29,7 +29,9 @@ void funcionalidade1(const char *csv, const char *binario) {
 
     // Cabeçalho do arquivo novo, gravado no byte 0 com status '0' enquanto o arquivo é construído
     registro_cabecalho cabecalho;
+    // inicializar_cabecalho preenche o cabeçalho de um conectaPoPs novo, está em conexoes.c
     inicializar_cabecalho(&cabecalho);
+    // escrever_cabecalho grava o cabeçalho do conectaPoPs, está em conexoes.c
     int ok = escrever_cabecalho(&cabecalho, escrita);
 
     // A primeira linha do CSV só tem os nomes das colunas. Um CSV vazio gera um arquivo sem
@@ -41,13 +43,17 @@ void funcionalidade1(const char *csv, const char *binario) {
     // Cada linha do CSV vira um registro, gravado em sequência logo após o anterior
     while (ok && tem_dados && fgets(linha, sizeof(linha), leitura) != NULL) {
         // Uma linha em branco não é registro. Lê até uma coluna a mais para detectar excesso
+        // separar_campos_csv separa uma linha do CSV em campos, está em csv.c
         int colunas = separar_campos_csv(linha, campos, COLUNAS_CONEXOES + 1);
         if (colunas == 0)
             continue;
         registro_dados dados;
+        // montar_conexao_csv monta um registro do conectaPoPs a partir dos campos do CSV, está em
+        // csv.c
         ok = montar_conexao_csv(campos, colunas, &dados);
 
         // Escrita sequencial: o cursor já está no fim do registro anterior, sem fseek
+        // escrever_dados grava um registro do conectaPoPs na posição corrente, está em conexoes.c
         ok = ok && escrever_dados(&dados, escrita);
         cabecalho.proxRRN++;
         cabecalho.nroPares++; // o CSV garante que os pares não se repetem
@@ -56,6 +62,7 @@ void funcionalidade1(const char *csv, const char *binario) {
 
     // Arquivo completo: regrava o cabeçalho com os contadores finais e status '1'
     cabecalho.status = STATUS_CONSISTENTE;
+    // salvar_cabecalho regrava o cabeçalho do conectaPoPs no byte 0, está em conexoes.c
     if (!ok || !salvar_cabecalho(escrita, &cabecalho)) {
         falha_processamento_arquivo(escrita);
         return;

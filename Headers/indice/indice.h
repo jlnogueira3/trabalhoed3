@@ -11,7 +11,7 @@
 #include <stdio.h>
 
 #include "arquivo.h"
-#include "pops.h"
+#include "pops/pops.h"
 
 // Entrada do arquivo de índice: idPoPs (4 bytes) e byteoffset (8 bytes)
 typedef struct entrada_indice_pops {

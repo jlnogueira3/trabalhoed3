@@ -1,7 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-#include "conexoes.h"
+#include "conexoes/conexoes.h"
 
 #include <stdint.h>
 #include <stdio.h>

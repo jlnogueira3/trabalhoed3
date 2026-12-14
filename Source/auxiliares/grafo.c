@@ -1,7 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-#include "grafo.h"
+#include "grafos/grafo.h"
 
 #include <inttypes.h>
 #include <stdint.h>
@@ -9,9 +9,9 @@
 #include <stdlib.h>
 
 #include "arquivo.h"
-#include "juncao.h"
+#include "grafos/juncao.h"
 #include "memoria.h"
-#include "pops.h"
+#include "pops/pops.h"
 
 // Enlace lido do conectaPoPs, guardado pelas duas pontas em ordem (menor id, maior id)
 // O registro A->B e o registro B->A descrevem o mesmo enlace

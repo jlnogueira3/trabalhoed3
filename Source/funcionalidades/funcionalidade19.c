@@ -10,8 +10,8 @@
 
 #include "entrada.h"
 #include "funcionalidades.h"
-#include "fluxo.h"
-#include "grafo.h"
+#include "grafos/fluxo.h"
+#include "grafos/grafo.h"
 
 // Monta o grafo e responde 'quantidade_consultas' linhas "número origem destino" com o fluxo
 // máximo do par em Mbps, ou -1 se não houver caminho. Em erro, exibe "Falha na execução da
@@ -22,13 +22,16 @@ void funcionalidade19(const entrada_rede *entrada, int quantidade_consultas) {
     // fechados antes das consultas
     FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
     FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
+    // carregar_grafo monta o grafo a partir dos dois arquivos ordenados, está em grafo.c
     grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
+    // fechar_arquivos_juncao fecha os arquivos de PoPs e de conexões, está em juncao.c
     fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
     int ok = rede != NULL;
 
     // Cada iteração lê uma linha "número origem destino" e exibe o fluxo máximo do par
     for (int i = 0; ok && i < quantidade_consultas; i++) {
         int32_t ids[2];
+        // ler_consulta lê uma linha de consulta (número e idPoPs), está em entrada.c
         if (!ler_consulta(ids, 2)) {
             ok = 0;
             break;
@@ -37,6 +40,8 @@ void funcionalidade19(const entrada_rede *entrada, int quantidade_consultas) {
         size_t origem, destino;
         uint64_t total = 0;
         int resultado = CONSULTA_AUSENTE;
+        // localizar_vertice acha o vértice do idPoPs por busca binária, está em grafo.c
+        // fluxo_maximo calcula o fluxo máximo entre dois vértices (Edmonds-Karp), está em fluxo.c
         if (localizar_vertice(rede, id_origem, &origem) &&
             localizar_vertice(rede, id_destino, &destino))
             resultado = fluxo_maximo(rede, origem, destino, &total);

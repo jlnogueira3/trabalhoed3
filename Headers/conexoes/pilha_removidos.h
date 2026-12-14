@@ -7,7 +7,7 @@
 
 #include <stdio.h>
 
-#include "conexoes.h"
+#include "conexoes/conexoes.h"
 
 // Regrava o último registro lido como removido; cursor termina no registro seguinte
 int marcar_conexao_removida(FILE *f, int topo_anterior);

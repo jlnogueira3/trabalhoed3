@@ -7,11 +7,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "conexoes.h"
+#include "conexoes/conexoes.h"
 #include "fornecidas.h"
 #include "funcionalidades.h"
 #include "ordenacao.h"
-#include "pops.h"
+#include "pops/pops.h"
 
 // Lê da entrada padrão as m linhas "prioridade campo", ordena os registros ativos do arquivo
 // 'entrada' (tipo 1: conectaPoPs, tipo 2: PoPs) e grava o resultado no arquivo novo 'saida'
@@ -24,6 +24,7 @@ void funcionalidade15(const char *entrada, int tipo_arquivo, const char *saida,
     int ok = (tipo_arquivo == TIPO_CONEXOES || tipo_arquivo == TIPO_POPS) && quantidade_chaves >= 1;
     if (ok) {
         criterios.campos = calloc((size_t)quantidade_chaves, sizeof(campo_ordenacao));
+        // ler_chaves_ordenacao lê as chaves de ordenação, está em ordenacao.c
         ok = criterios.campos != NULL && ler_chaves_ordenacao(&criterios);
     }
 
@@ -34,6 +35,10 @@ void funcionalidade15(const char *entrada, int tipo_arquivo, const char *saida,
     size_t quantidade = 0;
     if (ok) {
         FILE *f = fopen(entrada, "rb");
+        // carregar_pops_ordenacao carrega em memória os registros ativos de PoPs, está em
+        // ordenacao.c
+        // carregar_conexoes_ordenacao carrega em memória os registros ativos do conectaPoPs, está
+        // em ordenacao.c
         if (tipo_arquivo == TIPO_POPS)
             ok = f != NULL && carregar_pops_ordenacao(f, &pops, &quantidade);
         else
@@ -45,6 +50,7 @@ void funcionalidade15(const char *entrada, int tipo_arquivo, const char *saida,
     // Ordena o vetor em RAM pelos campos em ordem de prioridade. Os critérios vão como contexto
     // do comparador. Com menos de dois registros não há o que ordenar
     if (ok && quantidade > 1) {
+        // ordenar_registros_ativos ordena os registros pelas chaves lidas, está em ordenacao.c
         if (tipo_arquivo == TIPO_POPS)
             ordenar_registros_ativos(pops, quantidade, &criterios);
         else
@@ -55,6 +61,11 @@ void funcionalidade15(const char *entrada, int tipo_arquivo, const char *saida,
     // dos registros o status passa a '1'
     if (ok) {
         FILE *f = fopen(saida, "wb");
+        // gravar_pops_ordenacao grava o arquivo de PoPs ordenado e sem removidos, está em
+        // ordenacao.c
+        // gravar_conexoes_ordenacao grava o conectaPoPs ordenado e sem removidos, está em
+        // ordenacao.c
+        // marcar_status grava o status no byte 0 do arquivo, está em arquivo.c
         ok = f != NULL &&
              (tipo_arquivo == TIPO_POPS ? gravar_pops_ordenacao(f, pops, quantidade)
                                         : gravar_conexoes_ordenacao(f, conexoes, quantidade)) &&

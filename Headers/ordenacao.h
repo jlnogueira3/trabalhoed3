@@ -8,8 +8,8 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#include "conexoes.h"
-#include "pops.h"
+#include "conexoes/conexoes.h"
+#include "pops/pops.h"
 
 // Tipos de arquivo aceitos na entrada da funcionalidade
 #define TIPO_CONEXOES 1

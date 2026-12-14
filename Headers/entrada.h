@@ -8,8 +8,8 @@
 #include <stdint.h>
 
 #include "arquivo.h"
-#include "conexoes.h"
-#include "pops.h"
+#include "conexoes/conexoes.h"
+#include "pops/pops.h"
 
 // Resultado da leitura de um registro novo (funcionalidade 13)
 #define ENTRADA_ERRO 0       // a entrada acabou ou está malformada

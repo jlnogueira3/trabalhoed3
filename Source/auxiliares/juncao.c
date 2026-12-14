@@ -1,16 +1,16 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-#include "juncao.h"
+#include "grafos/juncao.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "arquivo.h"
-#include "conexoes.h"
+#include "conexoes/conexoes.h"
 #include "memoria.h"
-#include "pops.h"
+#include "pops/pops.h"
 
 // Lê os cabeçalhos logo após o fopen e deixa uma conexão lida antecipadamente em 'corrente'
 int iniciar_juncao(juncao *estado, const entrada_rede *entrada, FILE *arquivo_pops,

@@ -11,9 +11,9 @@
 #include <string.h>
 
 #include "arquivo.h"
-#include "conexoes.h"
+#include "conexoes/conexoes.h"
 #include "memoria.h"
-#include "pops.h"
+#include "pops/pops.h"
 
 // Lê o argumento e confere que ele terminou em um separador (ou no fim da entrada)
 int ler_argumento(char argumento[100]) {

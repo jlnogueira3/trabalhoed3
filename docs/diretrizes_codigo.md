@@ -136,10 +136,10 @@ Regras:
 ## 11. Estrutura de arquivos
 
 - `main.c` fica na raiz e apenas lê a opção, converte os argumentos e chama a funcionalidade. Não declare cabeçalho nem registros no `main`.
-- Protótipos ficam nos arquivos `.h` de `Headers/`. As funcionalidades estão em `funcionalidades.h`.
+- Protótipos ficam nos arquivos `.h` de `Headers/`. Na raiz ficam os gerais (`funcionalidades.h`, `arquivo.h`, `entrada.h`, `csv.h`, `ordenacao.h`, `memoria.h`, `fornecidas.h`); os de cada arquivo ou estrutura ficam em subpastas: `conexoes/` (`conexoes.h`, `pilha_removidos.h`), `pops/` (`pops.h`, `lista_removidos.h`), `indice/` (`indice.h`) e `grafos/` (`juncao.h`, `grafo.h`, `ciclos.h`, `fluxo.h`, `caminhos.h`).
 - Cada funcionalidade tem seu próprio arquivo: `Source/funcionalidades/funcionalidadeN.c`, que contém só a função `funcionalidadeN`.
 - As funções auxiliares ficam em `Source/auxiliares/`, agrupadas por responsabilidade, mesmo quando uma única funcionalidade as usa (`arquivo`, `conexoes`, `pops`, `indice`, `lista_removidos`, `pilha_removidos`, `entrada`, `csv`, `ordenacao`, `juncao`, `grafo`, `ciclos`, `fluxo`, `caminhos`, `memoria`). Os detalhes internos de cada módulo ficam `static` nele.
-- Arquivos de cabeçalho usam include guard no formato `TRABALHOED3_NOME_H`. Includes no formato `#include "nome.h"`, com `-IHeaders`.
+- Arquivos de cabeçalho usam include guard no formato `TRABALHOED3_NOME_H`. Includes com o caminho a partir de `Headers/` (`#include "pops/pops.h"`, `#include "entrada.h"`), com `-IHeaders`.
 - `Source/auxiliares/fornecidas.c` (com `BinarioNaTela` e `ScanQuoteString`) não é alterado.
 - Cada `.h` declara só as funções do seu `.c`. Não declare protótipos de um módulo dentro de outro.
 - Funções pequenas, com uma responsabilidade cada. Se um bloco se repete em duas funcionalidades, ele vira função em `Source/auxiliares/`.

@@ -238,13 +238,13 @@ exatos de cada caso oficial ao comparar resultados.
 
 - O [main](../main.c) despacha as funcionalidades 1 a 20. As 1 e 8 geram
   os dois binários de origem. Os módulos
-  [conexoes](../Headers/conexoes.h) e [pops](../Headers/pops.h) concentram
+  [conexoes](../Headers/conexoes/conexoes.h) e [pops](../Headers/pops/pops.h) concentram
   os formatos binários de conectaPoPs e PoPs, cada um com um leitor
   sequencial dos registros ativos, usado pela 15 e pela junção.
 - Cada funcionalidade de 16 a 20 abre os dois arquivos com `rb` no próprio
-  arquivo e os fecha antes da saída. A [junção](../Headers/juncao.h) é um
+  arquivo e os fecha antes da saída. A [junção](../Headers/grafos/juncao.h) é um
   leitor explícito (`iniciar_juncao`, `proximo_grupo`): a 16 imprime cada
-  grupo e o [grafo](../Headers/grafo.h) usa o mesmo laço para montar os
+  grupo e o [grafo](../Headers/grafos/grafo.h) usa o mesmo laço para montar os
   vértices. A aresta guarda `idPoPsConectado` e a velocidade em Gbps, como
   pede a p. 7, e também a posição do vizinho no vetor, usada pelos
   algoritmos de 18 a 20.

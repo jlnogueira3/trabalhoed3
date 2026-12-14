@@ -5,8 +5,8 @@
 #ifndef TRABALHOED3_CSV_H
 #define TRABALHOED3_CSV_H
 
-#include "conexoes.h"
-#include "pops.h"
+#include "conexoes/conexoes.h"
+#include "pops/pops.h"
 
 #define TAM_LINHA_CSV 512
 #define COLUNAS_CONEXOES 4

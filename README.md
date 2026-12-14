@@ -69,21 +69,25 @@ Campos nulos são exibidos como `NULO`.
 ├── Headers/
 │   ├── funcionalidades.h        protótipos das funcionalidades 1 a 20
 │   ├── arquivo.h                status do cabeçalho e mensagens de falha (comum)
-│   ├── conexoes.h               arquivo conectaPoPs (trabalho 1)
-│   ├── pops.h                   arquivo de PoPs (trabalho 2)
-│   ├── indice.h                 índice primário de PoPs (trabalho 2)
-│   ├── lista_removidos.h        remoção, inserção e atualização com Worst Fit (trabalho 2)
-│   ├── pilha_removidos.h        espaços fixos do conectaPoPs (trabalho 1)
 │   ├── entrada.h                entrada padrão e conversão de valores
 │   ├── csv.h                    separação das linhas e montagem dos registros CSV
 │   ├── ordenacao.h              critérios, carga, comparação e gravação ordenada
 │   ├── memoria.h                crescimento de vetores e cópia de textos
-│   ├── juncao.h                 leitura conjunta dos arquivos ordenados (trabalho 3)
-│   ├── grafo.h                  grafo da rede (trabalho 3)
-│   ├── ciclos.h                 contagem de ciclos simples
-│   ├── fluxo.h                  fluxo máximo e rede residual
-│   ├── caminhos.h               menores caminhos com parada
-│   └── fornecidas.h             funções fornecidas pela disciplina
+│   ├── fornecidas.h             funções fornecidas pela disciplina
+│   ├── conexoes/
+│   │   ├── conexoes.h           arquivo conectaPoPs (trabalho 1)
+│   │   └── pilha_removidos.h    espaços fixos do conectaPoPs (trabalho 1)
+│   ├── pops/
+│   │   ├── pops.h               arquivo de PoPs (trabalho 2)
+│   │   └── lista_removidos.h    remoção, inserção e atualização com Worst Fit (trabalho 2)
+│   ├── indice/
+│   │   └── indice.h             índice primário de PoPs (trabalho 2)
+│   └── grafos/
+│       ├── juncao.h             leitura conjunta dos arquivos ordenados (trabalho 3)
+│       ├── grafo.h              grafo da rede (trabalho 3)
+│       ├── ciclos.h             contagem de ciclos simples
+│       ├── fluxo.h              fluxo máximo e rede residual
+│       └── caminhos.h           menores caminhos com parada
 ├── Source/
 │   ├── funcionalidades/
 │   │   └── funcionalidade1.c ... funcionalidade20.c

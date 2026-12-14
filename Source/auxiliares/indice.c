@@ -1,7 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-#include "indice.h"
+#include "indice/indice.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -12,7 +12,7 @@
 #include "entrada.h"
 #include "fornecidas.h"
 #include "memoria.h"
-#include "pops.h"
+#include "pops/pops.h"
 
 // Lê o status e depois as entradas (idPoPs de 4 bytes e byteoffset de 8 bytes) até o fim
 int carregar_indice_pops(FILE *fi, indice_pops *indice) {

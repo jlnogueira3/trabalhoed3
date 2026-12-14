@@ -5,7 +5,7 @@
 #ifndef TRABALHOED3_FUNCIONALIDADES_H
 #define TRABALHOED3_FUNCIONALIDADES_H
 
-#include "juncao.h"
+#include "grafos/juncao.h"
 
 // Trabalho 1: arquivo conectaPoPs
 void funcionalidade1(const char *csv, const char *binario);

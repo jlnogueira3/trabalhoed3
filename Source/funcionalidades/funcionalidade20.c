@@ -11,8 +11,8 @@
 
 #include "entrada.h"
 #include "funcionalidades.h"
-#include "caminhos.h"
-#include "grafo.h"
+#include "grafos/caminhos.h"
+#include "grafos/grafo.h"
 
 // Monta o grafo e responde 'quantidade_consultas' linhas "número origem destino parada" com o
 // comprimento do menor caminho que passa pela parada, em Mbps, ou -1 se não houver
@@ -23,13 +23,16 @@ void funcionalidade20(const entrada_rede *entrada, int quantidade_consultas) {
     // fechados antes das consultas
     FILE *arquivo_pops = fopen(entrada->arquivo_pops, "rb");
     FILE *arquivo_conexoes = fopen(entrada->arquivo_conexoes, "rb");
+    // carregar_grafo monta o grafo a partir dos dois arquivos ordenados, está em grafo.c
     grafo *rede = carregar_grafo(entrada, arquivo_pops, arquivo_conexoes);
+    // fechar_arquivos_juncao fecha os arquivos de PoPs e de conexões, está em juncao.c
     fechar_arquivos_juncao(arquivo_pops, arquivo_conexoes);
     int ok = rede != NULL;
 
     // Cada iteração lê uma linha "número origem destino parada" e exibe o comprimento do caminho
     for (int i = 0; ok && i < quantidade_consultas; i++) {
         int32_t ids[3];
+        // ler_consulta lê uma linha de consulta (número e idPoPs), está em entrada.c
         if (!ler_consulta(ids, 3)) {
             ok = 0;
             break;
@@ -38,6 +41,9 @@ void funcionalidade20(const entrada_rede *entrada, int quantidade_consultas) {
         size_t origem, destino, parada;
         distancia_gbps caminho;
         int resultado = CONSULTA_AUSENTE;
+        // localizar_vertice acha o vértice do idPoPs por busca binária, está em grafo.c
+        // caminho_com_parada calcula o menor caminho passando pela parada (Dijkstra), está em
+        // caminhos.c
         if (localizar_vertice(rede, id_origem, &origem) &&
             localizar_vertice(rede, id_destino, &destino) &&
             localizar_vertice(rede, id_parada, &parada))
@@ -49,6 +55,7 @@ void funcionalidade20(const entrada_rede *entrada, int quantidade_consultas) {
         printf("Comprimento do caminho entre %" PRId32 " e %" PRId32 " parando em %" PRId32 ": ",
                id_origem, id_destino, id_parada);
         // A soma em Gbps é convertida para Mbps só na saída
+        // peso_em_mbps converte um peso de Gbps para Mbps, está em grafo.c
         if (resultado == CONSULTA_AUSENTE)
             puts("-1");
         else

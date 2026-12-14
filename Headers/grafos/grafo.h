@@ -10,8 +10,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "juncao.h"
-#include "pops.h"
+#include "grafos/juncao.h"
+#include "pops/pops.h"
 
 // 1 Gbps = 1024 Mbps, como na especificação
 #define MBPS_POR_GBPS 1024

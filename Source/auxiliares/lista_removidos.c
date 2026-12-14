@@ -1,15 +1,15 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-#include "lista_removidos.h"
+#include "pops/lista_removidos.h"
 
 #include <stdint.h>
 #include <stdio.h>
 
 #include "arquivo.h"
 #include "entrada.h"
-#include "indice.h"
-#include "pops.h"
+#include "indice/indice.h"
+#include "pops/pops.h"
 
 // Worst Fit da aula: a lista fica em ordem decrescente de tamanho. O registro removido entra
 // antes do primeiro espaço de tamanho menor ou igual ao seu, então, entre espaços de mesmo

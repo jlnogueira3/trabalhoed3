@@ -7,7 +7,7 @@
 
 #include <stdint.h>
 
-#include "grafo.h"
+#include "grafos/grafo.h"
 
 // Conta cada ciclo uma vez, incluindo laços; retorna 0 em falta de memória
 int contar_ciclos(const grafo *rede, uint64_t *total);

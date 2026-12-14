@@ -10,8 +10,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "indice.h"
-#include "pops.h"
+#include "indice/indice.h"
+#include "pops/pops.h"
 
 // Remove logicamente o registro ativo em pos: ele entra na lista na posição do seu tamanho, o
 // espaço recebe lixo e a chave sai do índice. Deixa o cursor no fim do registro removido

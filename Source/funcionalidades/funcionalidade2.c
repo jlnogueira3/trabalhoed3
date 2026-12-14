@@ -5,7 +5,7 @@
 
 #include <stdio.h>
 
-#include "conexoes.h"
+#include "conexoes/conexoes.h"
 #include "funcionalidades.h"
 
 // Exibe um registro ativo por linha, ou "Registro inexistente." se não houver nenhum
@@ -14,6 +14,7 @@ void funcionalidade2(const char *binario) {
     // Somente leitura
     FILE *f = fopen(binario, "rb");
     registro_cabecalho cabecalho;
+    // leitura_cabecalho lê e confere o cabeçalho do conectaPoPs, está em conexoes.c
     if (f == NULL || !leitura_cabecalho(f, &cabecalho)) {
         falha_processamento_arquivo(f);
         return;
@@ -22,9 +23,11 @@ void funcionalidade2(const char *binario) {
     // Leitura sequencial de todos os RRNs: leitura_cabecalho deixou o cursor no RRN 0 e cada
     // leitura deixa o cursor no registro seguinte. Os removidos são pulados pelo leitor
     leitor_conexoes leitor;
+    // iniciar_leitor_conexoes prepara a leitura sequencial do conectaPoPs, está em conexoes.c
     iniciar_leitor_conexoes(&leitor, f, &cabecalho);
     registro_dados dados;
     int encontrou = 0, estado;
+    // proxima_conexao entrega a próxima conexão ativa da leitura sequencial, está em conexoes.c
     while ((estado = proxima_conexao(&leitor, &dados)) == LEITOR_DADO) {
         encontrou = 1;
         print_dados(&dados);

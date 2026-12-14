@@ -25,11 +25,11 @@ de `BinarioNaTela` para dados e índice, nessa ordem, depois de fechar os arquiv
 ## Organização
 
 - `Source/funcionalidades/funcionalidade8.c` a `funcionalidade14.c`: o fluxo de cada operação.
-- `Headers/pops.h` e `Source/auxiliares/pops.c`: formato do arquivo de dados, leitura
+- `Headers/pops/pops.h` e `Source/auxiliares/pops.c`: formato do arquivo de dados, leitura
   sequencial e direta, escrita, impressão e critérios.
-- `Headers/indice.h` e `Source/auxiliares/indice.c`: índice em memória, busca por critérios
+- `Headers/indice/indice.h` e `Source/auxiliares/indice.c`: índice em memória, busca por critérios
   e início e fim comuns das alterações (12, 13 e 14).
-- `Headers/lista_removidos.h` e `Source/auxiliares/lista_removidos.c`: remoção lógica e
+- `Headers/pops/lista_removidos.h` e `Source/auxiliares/lista_removidos.c`: remoção lógica e
   inserção com Worst Fit.
 - `Headers/entrada.h` e `Source/auxiliares/entrada.c`: leitura da entrada padrão (pares
   campo/valor, registros novos) e separação das linhas do CSV.

@@ -9,8 +9,8 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#include "conexoes.h"
-#include "pops.h"
+#include "conexoes/conexoes.h"
+#include "pops/pops.h"
 
 // Argumentos comuns das funcionalidades 16 a 20, na ordem da entrada
 typedef struct entrada_rede {

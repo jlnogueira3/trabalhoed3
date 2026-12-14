@@ -9,8 +9,8 @@
 
 #include "entrada.h"
 #include "funcionalidades.h"
-#include "indice.h"
-#include "pops.h"
+#include "indice/indice.h"
+#include "pops/pops.h"
 
 // Faz n buscas: cada uma lê m pares campo/valor e exibe os registros ativos que atendem a
 // todos, ou "Registro inexistente.". Uma linha em branco separa as buscas e outra encerra a
@@ -21,6 +21,8 @@ void funcionalidade11(const char *binario, const char *nome_indice, int n) {
     FILE *fi = fopen(nome_indice, "rb");
     cabecalho_pops cabecalho;
     indice_pops indice = {NULL, 0, 0, 0};
+    // leitura_cabecalho_pops lê e confere o cabeçalho do arquivo de PoPs, está em pops.c
+    // carregar_indice_pops carrega o arquivo de índice em memória, está em indice.c
     int ok = f != NULL && fi != NULL && leitura_cabecalho_pops(f, &cabecalho) &&
              carregar_indice_pops(fi, &indice);
     if (fi != NULL)
@@ -32,6 +34,9 @@ void funcionalidade11(const char *binario, const char *nome_indice, int n) {
         int quantidade;
         // Na primeira busca o cursor já está no primeiro registro (logo após o cabeçalho)
         busca_pops busca;
+        // ler_campos lê os pares campo/valor de uma solicitação, está em entrada.c
+        // iniciar_busca_pops prepara a busca por critérios (busca binária no índice se houver
+        // idPoPs), está em indice.c
         ok = ler_campos(&criterios, &quantidade) &&
              iniciar_busca_pops(&busca, f, &cabecalho, &indice, criterios, quantidade, i == 0);
         // Uma linha em branco separa o resultado de cada busca do anterior
@@ -42,6 +47,8 @@ void funcionalidade11(const char *binario, const char *nome_indice, int n) {
         dados_pops dado;
         int64_t pos;
         int encontrados = 0, estado = LEITOR_FIM;
+        // proximo_encontrado_pops entrega o próximo registro que atende aos critérios, está em
+        // indice.c
         while (ok && (estado = proximo_encontrado_pops(&busca, &dado, &pos)) == LEITOR_DADO) {
             print_dados_pops(&dado);
             encontrados++;

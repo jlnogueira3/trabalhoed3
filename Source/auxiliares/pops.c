@@ -1,7 +1,7 @@
 // Integrantes: João Lucas Almeida Nogueira (NUSP 16986970)
 //              José Eduardo Constantino Nordemann (NUSP 16877738)
 
-#include "pops.h"
+#include "pops/pops.h"
 
 #include <stdint.h>
 #include <stdio.h>

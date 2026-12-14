@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "grafo.h"
+#include "grafos/grafo.h"
 
 // Distância em Gbps com a parte inteira separada da fração. A fração é sempre múltipla de 1/1024;
 // guardá-la à parte evita perder 1 Mbps quando a parte inteira fica muito grande para um double

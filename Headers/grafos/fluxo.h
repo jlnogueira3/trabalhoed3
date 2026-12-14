@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "grafo.h"
+#include "grafos/grafo.h"
 
 // Pontas são posições válidas no vetor de vértices. Total em Mbps
 // Retorna CONSULTA_OK, CONSULTA_AUSENTE ou CONSULTA_ERRO
